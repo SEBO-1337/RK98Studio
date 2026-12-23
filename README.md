@@ -55,8 +55,7 @@ You only need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.
 3. Download the ZIP file from [Releases](https://github.com/SEBO-1337/RK98Studio/releases), extract it to its own folder
    and start `RK98Studio.exe`. .NET does not have to be installed.
 
-The program is not signed, so Windows SmartScreen may show a warning on first start. Version 0.1.0 still has a German user
-interface; the English one is newer than that release.
+The program is not signed, so Windows SmartScreen may show a warning on first start.
 
 To start the app from source, run this in the project folder:
 
