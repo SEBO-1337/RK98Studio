@@ -6,7 +6,7 @@ namespace RK98Studio.Core.Tests;
 
 public class KnobMenuTests
 {
-    private static readonly string[] Live = ["Feuer", "Regenbogenwelle"];
+    private static readonly string[] Live = ["Fire", "Rainbow wave"];
 
     private static MenuNavigator Nav(byte? hw = 7, string? live = null) =>
         new(KnobMenu.Build(KnobMenu.DefaultItems(), Live, hw, live));
@@ -18,7 +18,7 @@ public class KnobMenuTests
         Assert.Equal(0, n.Selected);
         n.Move(-1);
         Assert.Equal(n.Items.Count - 1, n.Selected);
-        Assert.Equal("Schließen", n.Items[n.Selected].Label);
+        Assert.Equal("Close", n.Items[n.Selected].Label);
         n.Move(1);
         Assert.Equal(0, n.Selected);
         n.Move(-3 * n.Items.Count - 1);
@@ -37,11 +37,11 @@ public class KnobMenuTests
     {
         var n = Nav(hw: 7);
         n.Move(4);
-        Assert.Equal("Lichteffekt", n.Items[n.Selected].Label);
+        Assert.Equal("Lighting effect", n.Items[n.Selected].Label);
         Assert.Null(n.Press());
         Assert.Equal(1, n.Depth);
         Assert.Equal(HardwareEffects.All.Count + 1, n.Items.Count);
-        Assert.Equal("Wellenringe", n.Items[n.Selected].Label);
+        Assert.Equal("Ripples", n.Items[n.Selected].Label);
 
         n.Select(0);
         Assert.True(n.Items[0].IsBack);
@@ -64,17 +64,17 @@ public class KnobMenuTests
     [Fact]
     public void Laufender_Live_Effekt_verdeckt_den_Haken_beim_Lichteffekt()
     {
-        var nodes = KnobMenu.Build(KnobMenu.DefaultItems(), Live, 7, "Feuer");
+        var nodes = KnobMenu.Build(KnobMenu.DefaultItems(), Live, 7, "Fire");
         Assert.DoesNotContain(nodes.Single(x => x.Action.Kind == MenuItemKind.HardwareEffects).Children!, c => c.Checked);
-        Assert.Equal("Feuer", nodes.Single(x => x.Action.Kind == MenuItemKind.LiveEffects).Children!.Single(c => c.Checked).Label);
+        Assert.Equal("Fire", nodes.Single(x => x.Action.Kind == MenuItemKind.LiveEffects).Children!.Single(c => c.Checked).Label);
     }
 
     [Fact]
     public void Schliessen_steht_genau_einmal_am_Ende_auch_ohne_Eintraege()
     {
-        Assert.Equal("Schließen", Assert.Single(KnobMenu.Build([], Live, null, null)).Label);
+        Assert.Equal("Close", Assert.Single(KnobMenu.Build([], Live, null, null)).Label);
         var twice = KnobMenu.Build([new(MenuItemKind.Close), MenuItemConfig.Media(MediaCommand.Mute)], Live, null, null);
-        Assert.Equal(["Stumm", "Schließen"], twice.Select(n => n.Label));
+        Assert.Equal(["Mute", "Close"], twice.Select(n => n.Label));
     }
 
     [Theory]
@@ -88,20 +88,20 @@ public class KnobMenuTests
     [Fact]
     public void Eigener_Name_gewinnt_und_uebersteht_das_Speichern()
     {
-        var items = new List<MenuItemConfig> { new(MenuItemKind.Open, @"C:\a.exe", "Mein Spiel"), new(MenuItemKind.LiveEffects) };
+        var items = new List<MenuItemConfig> { new(MenuItemKind.Open, @"C:\a.exe", "My game"), new(MenuItemKind.LiveEffects) };
         var json = JsonSerializer.Serialize(items);
         Assert.Contains("\"Open\"", json);
         var back = JsonSerializer.Deserialize<List<MenuItemConfig>>(json)!;
         Assert.Equal(items, back);
-        Assert.Equal("Mein Spiel", back[0].DisplayLabel);
+        Assert.Equal("My game", back[0].DisplayLabel);
     }
 
     [Fact]
     public void Ausloeser_ist_StrgAltF11_und_wird_als_Menue_beschriftet()
     {
         Assert.Equal(0x00050044u, KeyAction.OpenKnobMenu.Value);
-        Assert.Equal("☰ Menü", KeyAction.OpenKnobMenu.ShortLabel());
-        Assert.Contains("Knopf-Menü", KeyAction.OpenKnobMenu.Describe());
+        Assert.Equal("☰ Menu", KeyAction.OpenKnobMenu.ShortLabel());
+        Assert.Contains("knob menu", KeyAction.OpenKnobMenu.Describe());
     }
 }
 

@@ -40,7 +40,7 @@ public sealed class R98Keyboard : IDisposable
     public static R98Keyboard Open()
     {
         var path = FindPath() ?? throw new KeyboardNotFoundException(
-            "RK R98Pro nicht gefunden. Ist sie per USB-Kabel verbunden (nicht per Funk)?");
+            "RK R98Pro not found. Is it connected by USB cable (not wirelessly)?");
         return new R98Keyboard(HidDevice.Open(path));
     }
 
@@ -59,7 +59,7 @@ public sealed class R98Keyboard : IDisposable
                 if (resp[1] == readCmd && resp[2] == sub)
                     return R98Packet.Payload(resp, length).ToArray();
                 if (attempt >= 2)
-                    throw new IOException($"Unerwartete Antwort der Tastatur (Befehl {resp[1]:X2} statt {readCmd:X2}).");
+                    throw new IOException($"Unexpected reply from the keyboard (command {resp[1]:X2} instead of {readCmd:X2}).");
             }
         }
     }
@@ -82,7 +82,7 @@ public sealed class R98Keyboard : IDisposable
 
     public void WriteSettings(LightingSettings s, int profile = 0)
     {
-        if (!s.LooksValid) throw new InvalidOperationException("Einstellungsblock ist unplausibel, Schreiben abgebrochen.");
+        if (!s.LooksValid) throw new InvalidOperationException("The settings block looks implausible, writing aborted.");
         Write(R98Command.Settings, 0, profile, s.ToArray());
     }
 

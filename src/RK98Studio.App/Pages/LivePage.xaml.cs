@@ -20,11 +20,11 @@ public partial class LivePage : UserControl, IPage
 
     private static readonly Dictionary<string, string> Notes = new()
     {
-        ["Feuer"] = "Flammen steigen von der Leertaste nach oben. Jede Taste flackert für sich.",
-        ["Regenbogenwelle"] = "Ein fließender Regenbogen über die ganze Tastatur – weicher als der eingebaute.",
-        ["Tipp-Reaktion"] = "Jeder Tastendruck schickt eine Welle über die Tastatur. Dazu liest die App Tastendrücke mit (nur die Position, nichts wird gespeichert).",
-        ["Musik"] = "Spektrum-Anzeige zu allem, was der PC gerade abspielt. Tiefe Töne links, hohe rechts.",
-        ["CPU-Last"] = "Die Zahlenreihe zeigt die Prozessorauslastung als Balken, von grün nach rot.",
+        ["Fire"] = "Flames rise from the space bar. Every key flickers on its own.",
+        ["Rainbow wave"] = "A flowing rainbow across the whole keyboard – smoother than the built-in one.",
+        ["Typing ripples"] = "Every key press sends a ripple across the keyboard. For this the app listens to key presses (only the position, nothing is stored).",
+        ["Music"] = "Spectrum display of whatever the PC is playing. Low notes on the left, high notes on the right.",
+        ["CPU load"] = "The number row shows the processor load as a bar, from green to red.",
     };
 
     private AppSettings S => App.Settings;
@@ -64,7 +64,7 @@ public partial class LivePage : UserControl, IPage
         App.LiveCtl.Changed += () => Dispatcher.BeginInvoke(UpdateRunState);
         App.Keyboard.Live.FrameRendered += f => _lastFrame = f;
         App.Keyboard.Live.SendFailed += ex => Dispatcher.BeginInvoke(() =>
-            PreviewState.Text = "Senden fehlgeschlagen: " + ex.Message);
+            PreviewState.Text = "Sending failed: " + ex.Message);
         ShowOptions();
         UpdateRunState();
         _ready = true;
@@ -86,10 +86,10 @@ public partial class LivePage : UserControl, IPage
 
     private void UpdateRunState()
     {
-        StartStop.Content = Running ? $"„{App.LiveCtl.Current!.Name}“ stoppen" : $"„{_selected.Name}“ starten";
+        StartStop.Content = Running ? $"Stop “{App.LiveCtl.Current!.Name}”" : $"Start “{_selected.Name}”";
         PreviewState.Text = Running
-            ? App.Keyboard.IsConnected ? "Live auf der Tastatur" : "Tastatur nicht verbunden"
-            : "Gestoppt – die Tastatur zeigt ihren eigenen Effekt";
+            ? App.Keyboard.IsConnected ? "Live on the keyboard" : "Keyboard not connected"
+            : "Stopped – the keyboard shows its own effect";
         if (!Running) Kb.Colors = null;
         foreach (RadioButton rb in EffectTiles.Children)
             if (rb.Tag == App.LiveCtl.Current) rb.IsChecked = true;
@@ -117,13 +117,13 @@ public partial class LivePage : UserControl, IPage
             App.LiveCtl.Stop();
             // Die Tastatur haelt das letzte Live-Bild noch ca. 6 s, dann kehrt sie selbst zum Effekt zurueck
             if (App.Keyboard.IsConnected)
-                ((MainWindow)Window.GetWindow(this)!).ShowToast("Gestoppt – die Tastatur wechselt in ein paar Sekunden zurück zu ihrem Effekt.",
+                ((MainWindow)Window.GetWindow(this)!).ShowToast("Stopped – the keyboard returns to its own effect in a few seconds.",
                     MainWindow.ToastKind.Info);
         }
         else
         {
             if (!App.Keyboard.IsConnected)
-                ((MainWindow)Window.GetWindow(this)!).ShowToast("Die Tastatur ist nicht verbunden – der Effekt startet, sobald sie da ist.",
+                ((MainWindow)Window.GetWindow(this)!).ShowToast("The keyboard is not connected – the effect starts as soon as it is.",
                     MainWindow.ToastKind.Info);
             App.LiveCtl.Start(_selected);
         }
@@ -158,30 +158,30 @@ public partial class LivePage : UserControl, IPage
         switch (_selected)
         {
             case FireEffect:
-                AddChoice("Farben", [("Fire", "Feuer"), ("Ice", "Eis"), ("Toxic", "Gift"), ("Plasma", "Plasma")], S.FirePalette,
+                AddChoice("Colors", [("Fire", "Fire"), ("Ice", "Ice"), ("Toxic", "Toxic"), ("Plasma", "Plasma")], S.FirePalette,
                     v => S.FirePalette = v);
-                AddSlider("Flammenhöhe", 0.2, 1, S.FireIntensity, v => S.FireIntensity = v, "P0");
-                AddSlider("Tempo", 4, 30, S.FireSpeed, v => S.FireSpeed = v, "0");
+                AddSlider("Flame height", 0.2, 1, S.FireIntensity, v => S.FireIntensity = v, "P0");
+                AddSlider("Speed", 4, 30, S.FireSpeed, v => S.FireSpeed = v, "0");
                 break;
             case RainbowWaveEffect:
-                AddSlider("Tempo", 0.05, 1.5, S.WaveSpeed, v => S.WaveSpeed = v, "0.00");
-                AddSlider("Breite des Regenbogens", 0.3, 3, S.WaveSpread, v => S.WaveSpread = v, "0.0");
-                AddCheck("Andere Richtung", S.WaveReverse, v => S.WaveReverse = v);
+                AddSlider("Speed", 0.05, 1.5, S.WaveSpeed, v => S.WaveSpeed = v, "0.00");
+                AddSlider("Rainbow width", 0.3, 3, S.WaveSpread, v => S.WaveSpread = v, "0.0");
+                AddCheck("Reverse direction", S.WaveReverse, v => S.WaveReverse = v);
                 AddCheck("Diagonal", S.WaveDiagonal, v => S.WaveDiagonal = v);
                 break;
             case ReactiveEffect:
-                AddCheck("Regenbogenfarben", S.ReactiveRainbow, v => S.ReactiveRainbow = v);
+                AddCheck("Rainbow colors", S.ReactiveRainbow, v => S.ReactiveRainbow = v);
                 AddColors(
-                    ("Wellenfarbe (ohne Regenbogen)", S.ReactiveColor, v => S.ReactiveColor = v),
-                    ("Hintergrund", S.ReactiveBackground, v => S.ReactiveBackground = v));
-                AddSlider("Nachleuchten", 0.3, 2.5, S.ReactiveLifetime, v => S.ReactiveLifetime = v, "0.0 s");
+                    ("Single ripple color", S.ReactiveColor, v => S.ReactiveColor = v),
+                    ("Background", S.ReactiveBackground, v => S.ReactiveBackground = v));
+                AddSlider("Afterglow", 0.3, 2.5, S.ReactiveLifetime, v => S.ReactiveLifetime = v, "0.0 s");
                 break;
             case AudioSpectrumEffect:
-                AddSlider("Empfindlichkeit", 0.3, 3, S.AudioSensitivity, v => S.AudioSensitivity = v, "0.0×");
-                AddCheck("Regenbogenfarben statt Pegelfarben", S.AudioRainbow, v => S.AudioRainbow = v);
+                AddSlider("Sensitivity", 0.3, 3, S.AudioSensitivity, v => S.AudioSensitivity = v, "0.0×");
+                AddCheck("Rainbow colors instead of level colors", S.AudioRainbow, v => S.AudioRainbow = v);
                 break;
             case CpuLoadEffect:
-                AddNote("Keine Einstellungen.");
+                AddNote("No settings.");
                 break;
         }
         UpdateRunState();

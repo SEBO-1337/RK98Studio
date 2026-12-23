@@ -3,46 +3,46 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,22,28,22" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Einstellungen" Style="{StaticResource PageTitle}" />
-            <TextBlock Style="{StaticResource PageSubtitle}" Text="App-Verhalten, Sicherung der Tastatur und Geräteinformationen." />
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="App behavior, keyboard backup and device information." />
 
             <Border Style="{StaticResource Card}" Margin="0,18,0,12">
                 <StackPanel>
                     <TextBlock Text="App" Style="{StaticResource SectionTitle}" />
-                    <CheckBox x:Name="AutostartBox" Content="Mit Windows starten (minimiert im Infobereich)" Click="OnAutostart" Margin="0,0,0,8" />
-                    <CheckBox x:Name="TrayBox" Content="Beim Schließen im Infobereich weiterlaufen" Click="OnTray" />
+                    <CheckBox x:Name="AutostartBox" Content="Start with Windows (minimized to the system tray)" Click="OnAutostart" Margin="0,0,0,8" />
+                    <CheckBox x:Name="TrayBox" Content="Keep running in the system tray when closed" Click="OnTray" />
                     <TextBlock Style="{StaticResource Hint}" Margin="26,2,0,0"
-                               Text="Nötig für Live-Effekte. Licht, Belegung und Makros funktionieren auch ohne laufende App." />
+                               Text="Needed for live effects. Lighting, key mapping and macros also work while the app is not running." />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="Sicherung" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Backup" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
-                               Text="Speichert alles, was in der Tastatur liegt, in eine Datei: Licht-Einstellungen, Effektfarben, eigene Farben, Tastenbelegung aller Ebenen und Makros." />
+                               Text="Saves everything stored in the keyboard to a file: lighting settings, effect colors, custom colors, the key mapping of all layers and macros." />
                     <WrapPanel>
-                        <Button Content="Sicherung erstellen …" Click="OnBackup" Margin="0,0,8,0" />
-                        <Button Content="Sicherung einspielen …" Click="OnRestore" />
+                        <Button Content="Create backup …" Click="OnBackup" Margin="0,0,8,0" />
+                        <Button Content="Restore backup …" Click="OnRestore" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="Zurücksetzen" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Reset" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
-                               Text="Setzt die Tastenbelegung (Standard- und Fn-Ebene, Drehknopf) auf die Werksbelegung der R98Pro DE zurück. Auf Wunsch werden auch alle Makros gelöscht." />
+                               Text="Resets the key mapping (default and Fn layer, knob) to the factory default of the R98Pro DE. You can also delete all macros." />
                     <WrapPanel>
-                        <Button Content="Tastenbelegung zurücksetzen" Click="OnResetKeymap" Margin="0,0,8,0" />
-                        <Button Content="Alle Makros löschen" Click="OnClearMacros" />
+                        <Button Content="Reset key mapping" Click="OnResetKeymap" Margin="0,0,8,0" />
+                        <Button Content="Delete all macros" Click="OnClearMacros" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="Gerät" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Device" Style="{StaticResource SectionTitle}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150" />
@@ -54,16 +54,16 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Modell" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                        <TextBlock Text="Model" Style="{StaticResource Hint}" Margin="0,0,0,6" />
                         <TextBlock Grid.Column="1" Text="RK ROYAL KLUDGE R98Pro (DE, ISO) · USB 258A:0215" Foreground="{StaticResource TextBrush}" />
                         <TextBlock Grid.Row="1" Text="Status" Style="{StaticResource Hint}" Margin="0,0,0,6" />
                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DevStatus" Foreground="{StaticResource TextBrush}" />
-                        <TextBlock Grid.Row="2" Text="Kennung" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="2" Text="Identifier" Style="{StaticResource Hint}" Margin="0,0,0,6" />
                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DevHandshake" FontFamily="Consolas" Foreground="{StaticResource SubtleTextBrush}" />
-                        <TextBlock Grid.Row="3" Text="App-Version" Style="{StaticResource Hint}" />
+                        <TextBlock Grid.Row="3" Text="App version" Style="{StaticResource Hint}" />
                         <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AppVersion" Foreground="{StaticResource SubtleTextBrush}" />
                     </Grid>
-                    <Button Content="Protokoll-Dokumentation öffnen" Click="OnDocs" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                    <Button Content="Open protocol documentation" Click="OnDocs" HorizontalAlignment="Left" Margin="0,12,0,0" />
                 </StackPanel>
             </Border>
         </StackPanel>

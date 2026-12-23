@@ -9,9 +9,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Makros" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Macros" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Tastenfolgen, die in der Tastatur gespeichert werden und auch ohne diese App funktionieren. Zuweisen kannst du sie unter „Tastenbelegung“ → „Makro“." />
+                       Text="Key sequences that are stored in the keyboard and work without this app. Assign them under “Key mapping” → “Macro”." />
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,16,0,14">
@@ -26,15 +26,15 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="6,10,6,0">
                         <DockPanel>
-                            <TextBlock Text="Speicher" Style="{StaticResource Hint}" />
+                            <TextBlock Text="Memory" Style="{StaticResource Hint}" />
                             <TextBlock x:Name="MemText" HorizontalAlignment="Right" Style="{StaticResource Hint}" />
                         </DockPanel>
                         <ProgressBar x:Name="MemBar" Height="6" Maximum="512" Margin="0,5,0,0" />
                     </StackPanel>
                     <WrapPanel DockPanel.Dock="Bottom" Margin="4,10,0,0">
-                        <Button Content="Neu" Click="OnNew" Margin="0,0,6,6" />
-                        <Button x:Name="DupBtn" Content="Duplizieren" Click="OnDuplicate" Margin="0,0,6,6" />
-                        <Button x:Name="DelBtn" Content="Löschen" Click="OnDelete" Margin="0,0,6,6" />
+                        <Button Content="New" Click="OnNew" Margin="0,0,6,6" />
+                        <Button x:Name="DupBtn" Content="Duplicate" Click="OnDuplicate" Margin="0,0,6,6" />
+                        <Button x:Name="DelBtn" Content="Delete" Click="OnDelete" Margin="0,0,6,6" />
                     </WrapPanel>
                     <ListBox x:Name="MacroList" Background="Transparent" BorderThickness="0" SelectionChanged="OnMacroSelected"
                              ItemContainerStyle="{StaticResource EffectItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -54,13 +54,13 @@
             <Border Grid.Column="2" Style="{StaticResource Card}">
                 <Grid>
                     <TextBlock x:Name="EmptyHint" Style="{StaticResource Hint}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Text="Links ein Makro wählen oder mit „Neu“ anlegen." />
+                               Text="Select a macro on the left or create one with “New”." />
                     <DockPanel x:Name="Editor" Visibility="Collapsed">
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                             <ToggleButton x:Name="RecordBtn" DockPanel.Dock="Right" Click="OnRecord" Padding="14,7" Margin="12,0,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="10" Height="10" Fill="{StaticResource ErrorBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="RecordText" Text="Aufnehmen" />
+                                    <TextBlock x:Name="RecordText" Text="Record" />
                                 </StackPanel>
                             </ToggleButton>
                             <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource SubtleTextBrush}" />
@@ -70,31 +70,31 @@
                         <Border x:Name="RecordHint" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,10" Padding="12,8" CornerRadius="6"
                                 Background="#33FF6B6B" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1">
                             <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextBrush}"
-                                       Text="Aufnahme läuft: Tippe jetzt auf der Tastatur. Zum Beenden wieder auf „Aufnahme beenden“ klicken. Tasten erreichen dabei nicht diese App." />
+                                       Text="Recording: type on the keyboard now. Click “Stop recording” to finish. Keys do not reach this app meanwhile." />
                         </Border>
 
                         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <TextBlock Text="Pausen bei Aufnahme:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource SubtleTextBrush}" />
-                            <RadioButton x:Name="DelayRecorded" Content="wie getippt" GroupName="Delay" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Delays when recording:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource SubtleTextBrush}" />
+                            <RadioButton x:Name="DelayRecorded" Content="as typed" GroupName="Delay" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" />
                             <RadioButton x:Name="DelayFixed" GroupName="Delay" Margin="0,0,14,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="fest" VerticalAlignment="Center" />
+                                    <TextBlock Text="fixed" VerticalAlignment="Center" />
                                     <TextBox x:Name="FixedDelay" Text="30" Width="56" Margin="8,0,4,0" />
                                     <TextBlock Text="ms" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="DelayNone" Content="keine" GroupName="Delay" VerticalAlignment="Center" />
+                            <RadioButton x:Name="DelayNone" Content="none" GroupName="Delay" VerticalAlignment="Center" />
                         </WrapPanel>
 
                         <!-- Ereignis-Werkzeuge -->
                         <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                             <ComboBox x:Name="InsertKey" Width="150" DisplayMemberPath="Label" Margin="0,0,6,6" IsEditable="False" />
-                            <Button Content="Tastendruck einfügen" Click="OnInsertKey" Margin="0,0,14,6" />
-                            <Button Content="↑" Click="OnMoveUp" Margin="0,0,4,6" ToolTip="Nach oben" Width="36" />
-                            <Button Content="↓" Click="OnMoveDown" Margin="0,0,4,6" ToolTip="Nach unten" Width="36" />
-                            <Button Content="Entfernen" Click="OnRemoveEvent" Margin="0,0,14,6" />
+                            <Button Content="Insert key press" Click="OnInsertKey" Margin="0,0,14,6" />
+                            <Button Content="↑" Click="OnMoveUp" Margin="0,0,4,6" ToolTip="Move up" Width="36" />
+                            <Button Content="↓" Click="OnMoveDown" Margin="0,0,4,6" ToolTip="Move down" Width="36" />
+                            <Button Content="Remove" Click="OnRemoveEvent" Margin="0,0,14,6" />
                             <TextBox x:Name="AllDelay" Text="30" Width="56" Margin="0,0,4,6" VerticalContentAlignment="Center" />
-                            <Button Content="ms für alle Pausen" Click="OnSetAllDelays" Margin="0,0,6,6" />
+                            <Button Content="ms for all delays" Click="OnSetAllDelays" Margin="0,0,6,6" />
                         </WrapPanel>
                         <TextBlock x:Name="EventSummary" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="2,8,0,0" />
 
@@ -104,11 +104,11 @@
                                   Background="Transparent" BorderThickness="0">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="#" Binding="{Binding Number}" IsReadOnly="True" Width="44" />
-                                <DataGridComboBoxColumn x:Name="ColAction" Header="Aktion" SelectedValueBinding="{Binding Down, UpdateSourceTrigger=PropertyChanged}"
+                                <DataGridComboBoxColumn x:Name="ColAction" Header="Action" SelectedValueBinding="{Binding Down, UpdateSourceTrigger=PropertyChanged}"
                                                         SelectedValuePath="Value" DisplayMemberPath="Text" Width="130" />
-                                <DataGridComboBoxColumn x:Name="ColKey" Header="Taste" SelectedValueBinding="{Binding Usage, UpdateSourceTrigger=PropertyChanged}"
+                                <DataGridComboBoxColumn x:Name="ColKey" Header="Key" SelectedValueBinding="{Binding Usage, UpdateSourceTrigger=PropertyChanged}"
                                                         SelectedValuePath="Usage" DisplayMemberPath="Label" Width="*" />
-                                <DataGridTextColumn Header="Pause danach (ms)" Binding="{Binding Delay, UpdateSourceTrigger=LostFocus}" Width="150" />
+                                <DataGridTextColumn Header="Delay after (ms)" Binding="{Binding Delay, UpdateSourceTrigger=LostFocus}" Width="150" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
@@ -117,10 +117,10 @@
         </Grid>
 
         <DockPanel Grid.Row="2">
-            <Button x:Name="SaveBtn" DockPanel.Dock="Left" Content="In Tastatur speichern" Style="{StaticResource AccentButton}" Click="OnSave" />
-            <Button x:Name="RevertBtn" DockPanel.Dock="Left" Content="Änderungen verwerfen" Click="OnRevert" Margin="10,0,0,0" />
+            <Button x:Name="SaveBtn" DockPanel.Dock="Left" Content="Save to keyboard" Style="{StaticResource AccentButton}" Click="OnSave" />
+            <Button x:Name="RevertBtn" DockPanel.Dock="Left" Content="Discard changes" Click="OnRevert" Margin="10,0,0,0" />
             <TextBlock x:Name="DirtyHint" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource WarnBrush}"
-                       Text="Ungespeicherte Änderungen" Visibility="Collapsed" />
+                       Text="Unsaved changes" Visibility="Collapsed" />
         </DockPanel>
     </Grid>
 </UserControl>

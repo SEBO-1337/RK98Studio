@@ -45,7 +45,7 @@ public sealed class MacroEventVm : Observable
 
 public sealed class MacroVm : Observable
 {
-    private string _name = "Makro";
+    private string _name = "Macro";
 
     public string Name
     {
@@ -68,7 +68,7 @@ public sealed class MacroVm : Observable
         {
             var presses = Events.Count(e => e.Down);
             var ms = Events.Sum(e => e.Delay);
-            return $"{presses} Tastendruck{(presses == 1 ? "" : "e")} · {(ms >= 1000 ? $"{ms / 1000.0:0.0} s" : $"{ms} ms")}";
+            return $"{presses} key press{(presses == 1 ? "" : "es")} · {(ms >= 1000 ? $"{ms / 1000.0:0.0} s" : $"{ms} ms")}";
         }
     }
 
@@ -104,7 +104,7 @@ public partial class MacroPage : UserControl, IPage
     {
         InitializeComponent();
         MacroList.ItemsSource = _macros;
-        ColAction.ItemsSource = new[] { new { Value = true, Text = "↓ drücken" }, new { Value = false, Text = "↑ loslassen" } };
+        ColAction.ItemsSource = new[] { new { Value = true, Text = "↓ press" }, new { Value = false, Text = "↑ release" } };
         ColKey.ItemsSource = HidKeys.All;
         InsertKey.ItemsSource = HidKeys.All;
         InsertKey.SelectedIndex = 0;
@@ -141,7 +141,7 @@ public partial class MacroPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            if (IsLoaded) Main.ShowToast("Makros konnten nicht gelesen werden: " + ex.Message, MainWindow.ToastKind.Error);
+            if (IsLoaded) Main.ShowToast("Could not read the macros: " + ex.Message, MainWindow.ToastKind.Error);
         }
     }
 
@@ -165,8 +165,8 @@ public partial class MacroPage : UserControl, IPage
     {
         if (_macros.Count >= MacroCodec.MaxMacros) return;
         var n = 1;
-        while (_macros.Any(m => m.Name == $"Makro {n}")) n++;
-        var vm = new MacroVm { Name = $"Makro {n}" };
+        while (_macros.Any(m => m.Name == $"Macro {n}")) n++;
+        var vm = new MacroVm { Name = $"Macro {n}" };
         _macros.Add(vm);
         MacroList.SelectedItem = vm;
         SetDirty(true);
@@ -199,10 +199,10 @@ public partial class MacroPage : UserControl, IPage
                 // nur fuer den Hinweis
             }
         }
-        var text = $"Makro „{m.Name}“ löschen?";
+        var text = $"Delete macro “{m.Name}”?";
         if (keys.Count > 0)
-            text += $"\n\nEs liegt auf: {string.Join(", ", keys)}.\nDiese Tasten werden beim Speichern auf „keine Funktion“ gesetzt.";
-        if (MessageBox.Show(Main, text, "Makro löschen", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            text += $"\n\nIt is assigned to: {string.Join(", ", keys)}.\nThese keys are set to “no function” when you save.";
+        if (MessageBox.Show(Main, text, "Delete macro", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         var pos = _macros.IndexOf(m);
         _macros.Remove(m);
         MacroList.SelectedIndex = Math.Min(pos, _macros.Count - 1);
@@ -222,7 +222,7 @@ public partial class MacroPage : UserControl, IPage
     private void OnNameChanged(object sender, TextChangedEventArgs e)
     {
         if (_loading || Current is not { } m) return;
-        m.Name = NameBox.Text.Trim().Length == 0 ? "Makro" : NameBox.Text;
+        m.Name = NameBox.Text.Trim().Length == 0 ? "Macro" : NameBox.Text;
         SetDirty(true);
     }
 
@@ -307,7 +307,7 @@ public partial class MacroPage : UserControl, IPage
     {
         if (Current is not { } m) return;
         if (m.Events.Count > 0 &&
-            MessageBox.Show(Main, "Die vorhandenen Schritte dieses Makros werden durch die Aufnahme ersetzt.", "Aufnehmen",
+            MessageBox.Show(Main, "The existing steps of this macro will be replaced by the recording.", "Record",
                 MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK)
         {
             RecordBtn.IsChecked = false;
@@ -317,7 +317,7 @@ public partial class MacroPage : UserControl, IPage
         _recordDown.Clear();
         _lastRecordMs = -1;
         _recording = true;
-        RecordText.Text = "Aufnahme beenden";
+        RecordText.Text = "Stop recording";
         RecordHint.Visibility = Visibility.Visible;
         App.Hook.KeyEvent += OnHookKey;
         App.Hook.Acquire(this);
@@ -332,7 +332,7 @@ public partial class MacroPage : UserControl, IPage
         App.Hook.KeyEvent -= OnHookKey;
         App.Hook.Release(this);
         RecordBtn.IsChecked = false;
-        RecordText.Text = "Aufnehmen";
+        RecordText.Text = "Record";
         RecordHint.Visibility = Visibility.Collapsed;
         if (Current is { } m)
         {
@@ -382,8 +382,8 @@ public partial class MacroPage : UserControl, IPage
         var tooBig = size > MacroCodec.Capacity;
         MemBar.Value = Math.Min(size, MacroCodec.Capacity);
         MemBar.Foreground = (Brush)FindResource(tooBig ? "ErrorBrush" : size > 440 ? "WarnBrush" : "AccentBrush");
-        MemText.Text = $"{size} von {MacroCodec.Capacity} Byte";
-        DirtyHint.Text = tooBig ? "Zu groß für den Speicher der Tastatur – Schritte oder Makros entfernen" : "Ungespeicherte Änderungen";
+        MemText.Text = $"{size} of {MacroCodec.Capacity} bytes";
+        DirtyHint.Text = tooBig ? "Too large for the keyboard memory – remove steps or macros" : "Unsaved changes";
         DirtyHint.Foreground = (Brush)FindResource(tooBig ? "ErrorBrush" : "WarnBrush");
         DirtyHint.Visibility = _dirty || tooBig ? Visibility.Visible : Visibility.Collapsed;
         SaveBtn.IsEnabled = _dirty && !tooBig && !_recording;
@@ -392,8 +392,8 @@ public partial class MacroPage : UserControl, IPage
         if (Current is { } m)
         {
             var open = m.Events.GroupBy(e => e.Usage).Where(g => g.Count(x => x.Down) != g.Count(x => !x.Down)).Select(g => HidKeys.LabelOf(g.Key)).ToList();
-            EventSummary.Text = $"{m.Events.Count} Schritte · Dauer {m.Events.Sum(e => e.Delay)} ms" +
-                                (open.Count > 0 ? $" · Achtung: {string.Join(", ", open)} wird nicht gleich oft gedrückt wie losgelassen" : "");
+            EventSummary.Text = $"{m.Events.Count} steps · duration {m.Events.Sum(e => e.Delay)} ms" +
+                                (open.Count > 0 ? $" · Warning: {string.Join(", ", open)} is not pressed as often as released" : "");
         }
     }
 
@@ -441,8 +441,8 @@ public partial class MacroPage : UserControl, IPage
             return;
         }
         Main.ShowToast(removed > 0
-            ? $"Makros gespeichert. {removed} Taste(n) mit gelöschtem Makro haben jetzt keine Funktion."
-            : "Makros gespeichert.");
+            ? $"Macros saved. {removed} key(s) with a deleted macro now have no function."
+            : "Macros saved.");
         await Load();
     }
 }

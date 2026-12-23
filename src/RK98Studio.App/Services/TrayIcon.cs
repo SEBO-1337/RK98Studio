@@ -18,12 +18,12 @@ public sealed class TrayIcon : IDisposable
 
     public TrayIcon(IEnumerable<string> liveEffects)
     {
-        _liveMenu = new WinForms.ToolStripMenuItem("Live-Effekt");
-        _liveMenu.DropDownItems.Add(new WinForms.ToolStripMenuItem("Aus", null, (_, _) => LiveEffectRequested?.Invoke(null)));
+        _liveMenu = new WinForms.ToolStripMenuItem("Live effect");
+        _liveMenu.DropDownItems.Add(new WinForms.ToolStripMenuItem("Off", null, (_, _) => LiveEffectRequested?.Invoke(null)));
         foreach (var name in liveEffects)
             _liveMenu.DropDownItems.Add(new WinForms.ToolStripMenuItem(name, null, (_, _) => LiveEffectRequested?.Invoke(name)));
 
-        _hwMenu = new WinForms.ToolStripMenuItem("Licht-Effekt (Tastatur)");
+        _hwMenu = new WinForms.ToolStripMenuItem("Lighting effect (keyboard)");
         foreach (var e in HardwareEffects.All)
         {
             var id = e.Id;
@@ -31,13 +31,13 @@ public sealed class TrayIcon : IDisposable
         }
 
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add(new WinForms.ToolStripMenuItem("RK98 Studio öffnen", null, (_, _) => OpenRequested?.Invoke())
+        menu.Items.Add(new WinForms.ToolStripMenuItem("Open RK98 Studio", null, (_, _) => OpenRequested?.Invoke())
             { Font = new Font(WinForms.Control.DefaultFont, FontStyle.Bold) });
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(_hwMenu);
         menu.Items.Add(_liveMenu);
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add(new WinForms.ToolStripMenuItem("Beenden", null, (_, _) => ExitRequested?.Invoke()));
+        menu.Items.Add(new WinForms.ToolStripMenuItem("Exit", null, (_, _) => ExitRequested?.Invoke()));
 
         _icon = new WinForms.NotifyIcon
         {
@@ -55,7 +55,7 @@ public sealed class TrayIcon : IDisposable
     public void SetLiveChecked(string? name)
     {
         foreach (WinForms.ToolStripMenuItem i in _liveMenu.DropDownItems)
-            i.Checked = name == null ? i.Text == "Aus" : i.Text == name;
+            i.Checked = name == null ? i.Text == "Off" : i.Text == name;
     }
 
     public void SetStatus(string text) => _icon.Text = text.Length > 60 ? text[..60] : text;
@@ -69,7 +69,7 @@ public sealed class TrayIcon : IDisposable
     public static Icon CreateIcon()
     {
         var res = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/RK98Studio.ico"))
-                  ?? throw new InvalidOperationException("Programmsymbol fehlt");
+                  ?? throw new InvalidOperationException("Application icon missing");
         using var stream = res.Stream;
         return new Icon(stream, WinForms.SystemInformation.SmallIconSize);
     }

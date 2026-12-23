@@ -30,7 +30,7 @@ public static class R98Packet
     public static byte[] Build(byte cmd, byte sub, int profile, int length, ReadOnlySpan<byte> payload = default)
     {
         if (length > MaxPayload || payload.Length > MaxPayload)
-            throw new ArgumentOutOfRangeException(nameof(length), "Nutzdaten zu lang");
+            throw new ArgumentOutOfRangeException(nameof(length), "Payload too long");
         var p = new byte[ReportLength];
         p[0] = ReportId;
         p[1] = cmd;
@@ -49,7 +49,7 @@ public static class R98Packet
 
     public static byte[] EncodeKeymap(IReadOnlyList<KeyAction> actions)
     {
-        if (actions.Count != R98ProLayout.SlotCount) throw new ArgumentException("Belegung braucht 126 Einträge");
+        if (actions.Count != R98ProLayout.SlotCount) throw new ArgumentException("A key mapping needs 126 entries");
         var b = new byte[KeymapLength];
         for (var i = 0; i < actions.Count; i++) actions[i].WriteTo(b.AsSpan(i * 4, 4));
         return b;

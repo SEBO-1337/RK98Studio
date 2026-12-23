@@ -10,14 +10,14 @@ public sealed record HidKey(byte Usage, string Label, string Group, ushort ScanC
 /// </summary>
 public static class HidKeys
 {
-    public const string Letters = "Buchstaben";
-    public const string Digits = "Ziffern";
-    public const string Function = "F-Tasten";
+    public const string Letters = "Letters";
+    public const string Digits = "Digits";
+    public const string Function = "Function keys";
     public const string Navigation = "Navigation";
-    public const string Numpad = "Ziffernblock";
-    public const string Modifiers = "Modifier";
-    public const string Symbols = "Zeichen";
-    public const string Control = "Steuerung";
+    public const string Numpad = "Numpad";
+    public const string Modifiers = "Modifiers";
+    public const string Symbols = "Symbols";
+    public const string Control = "Control";
 
     public static readonly IReadOnlyList<HidKey> All = Build();
     private static readonly Dictionary<byte, HidKey> ByUsage = All.ToDictionary(k => k.Usage);
@@ -55,9 +55,9 @@ public static class HidKeys
 
         A(0x28, "Enter", Control, 0x1C);
         A(0x29, "Esc", Control, 0x01);
-        A(0x2A, "Rücktaste", Control, 0x0E);
+        A(0x2A, "Backspace", Control, 0x0E);
         A(0x2B, "Tab", Control, 0x0F);
-        A(0x2C, "Leertaste", Control, 0x39);
+        A(0x2C, "Space", Control, 0x39);
         A(0x2D, "ß", Symbols, 0x0C);
         A(0x2E, "´", Symbols, 0x0D);
         A(0x2F, "Ü", Symbols, 0x1A);
@@ -70,21 +70,21 @@ public static class HidKeys
         A(0x36, ",", Symbols, 0x33);
         A(0x37, ".", Symbols, 0x34);
         A(0x38, "-", Symbols, 0x35);
-        A(0x39, "Feststell", Control, 0x3A);
+        A(0x39, "Caps", Control, 0x3A);
 
         for (var i = 0; i < 10; i++) A((byte)(0x3A + i), $"F{i + 1}", Function, (ushort)(0x3B + i));
         A(0x44, "F11", Function, 0x57);
         A(0x45, "F12", Function, 0x58);
 
-        A(0x46, "Druck", Navigation, 0x37, true);
-        A(0x47, "Rollen", Navigation, 0x46);
+        A(0x46, "PrtSc", Navigation, 0x37, true);
+        A(0x47, "Scroll Lock", Navigation, 0x46);
         A(0x48, "Pause", Navigation, 0x45);
-        A(0x49, "Einfg", Navigation, 0x52, true);
-        A(0x4A, "Pos1", Navigation, 0x47, true);
-        A(0x4B, "Bild ↑", Navigation, 0x49, true);
-        A(0x4C, "Entf", Navigation, 0x53, true);
-        A(0x4D, "Ende", Navigation, 0x4F, true);
-        A(0x4E, "Bild ↓", Navigation, 0x51, true);
+        A(0x49, "Insert", Navigation, 0x52, true);
+        A(0x4A, "Home", Navigation, 0x47, true);
+        A(0x4B, "PgUp", Navigation, 0x49, true);
+        A(0x4C, "Del", Navigation, 0x53, true);
+        A(0x4D, "End", Navigation, 0x4F, true);
+        A(0x4E, "PgDn", Navigation, 0x51, true);
         A(0x4F, "→", Navigation, 0x4D, true);
         A(0x50, "←", Navigation, 0x4B, true);
         A(0x51, "↓", Navigation, 0x50, true);
@@ -108,7 +108,7 @@ public static class HidKeys
         A(0x62, "Num 0", Numpad, 0x52);
         A(0x63, "Num ,", Numpad, 0x53);
         A(0x64, "<", Symbols, 0x56);
-        A(0x65, "Menü", Control, 0x5D, true);
+        A(0x65, "Menu", Control, 0x5D, true);
 
         A(0x68, "F13", Function, 0x64);
         A(0x69, "F14", Function, 0x65);
@@ -123,14 +123,14 @@ public static class HidKeys
         A(0x72, "F23", Function, 0x6E);
         A(0x73, "F24", Function, 0x76);
 
-        A(0xE0, "Strg links", Modifiers, 0x1D);
-        A(0xE1, "Shift links", Modifiers, 0x2A);
+        A(0xE0, "Left Ctrl", Modifiers, 0x1D);
+        A(0xE1, "Left Shift", Modifiers, 0x2A);
         A(0xE2, "Alt", Modifiers, 0x38);
-        A(0xE3, "Win links", Modifiers, 0x5B, true);
-        A(0xE4, "Strg rechts", Modifiers, 0x1D, true);
-        A(0xE5, "Shift rechts", Modifiers, 0x36);
+        A(0xE3, "Left Win", Modifiers, 0x5B, true);
+        A(0xE4, "Right Ctrl", Modifiers, 0x1D, true);
+        A(0xE5, "Right Shift", Modifiers, 0x36);
         A(0xE6, "AltGr", Modifiers, 0x38, true);
-        A(0xE7, "Win rechts", Modifiers, 0x5C, true);
+        A(0xE7, "Right Win", Modifiers, 0x5C, true);
         return l;
     }
 }

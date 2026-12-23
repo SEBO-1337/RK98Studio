@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
+using RK98Studio.Core.Live;
 using RK98Studio.Core.Menu;
 
 namespace RK98Studio.App.Services;
@@ -14,7 +15,7 @@ public sealed class AppSettings
     /// <summary>Name des Live-Effekts, der beim Programmstart automatisch laeuft (null = keiner).</summary>
     public string? AutoStartLiveEffect { get; set; }
 
-    public string LastLiveEffect { get; set; } = "Feuer";
+    public string LastLiveEffect { get; set; } = "Fire";
     public double LiveBrightness { get; set; } = 1.0;
 
     public double FireIntensity { get; set; } = 0.6;
@@ -58,13 +59,23 @@ public sealed class AppSettings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+                return (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings()).UpgradeNames();
         }
         catch
         {
             // kaputte Datei: mit Standardwerten weitermachen
         }
         return new AppSettings();
+    }
+
+    /// <summary>Deutsche Effektnamen aus Version 0.1.0 uebernehmen.</summary>
+    private AppSettings UpgradeNames()
+    {
+        LastLiveEffect = LiveEffectNames.Upgrade(LastLiveEffect);
+        if (AutoStartLiveEffect != null) AutoStartLiveEffect = LiveEffectNames.Upgrade(AutoStartLiveEffect);
+        KnobMenuItems = KnobMenuItems?
+            .Select(i => i.Kind == MenuItemKind.LiveEffect ? i with { Arg = LiveEffectNames.Upgrade(i.Arg) } : i).ToList();
+        return this;
     }
 
     public void Save()

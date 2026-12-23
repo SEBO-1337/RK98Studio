@@ -12,7 +12,7 @@ public sealed class Macro
 {
     public const int MaxNameLength = 24;
 
-    public string Name { get; set; } = "Makro";
+    public string Name { get; set; } = "Macro";
     public List<MacroEvent> Events { get; set; } = [];
 
     public Macro Clone() => new() { Name = Name, Events = [.. Events] };
@@ -41,10 +41,10 @@ public static class MacroCodec
 
     public static byte[] Encode(IReadOnlyList<Macro> macros)
     {
-        if (macros.Count > MaxMacros) throw new InvalidOperationException($"Höchstens {MaxMacros} Makros möglich.");
+        if (macros.Count > MaxMacros) throw new InvalidOperationException($"At most {MaxMacros} macros are possible.");
         var size = EncodedSize(macros);
         if (size > Capacity)
-            throw new InvalidOperationException($"Die Makros sind zusammen {size} Byte groß, in die Tastatur passen {Capacity} Byte.");
+            throw new InvalidOperationException($"The macros take {size} bytes in total, the keyboard holds {Capacity} bytes.");
 
         var buf = new byte[size];
         if (macros.Count == 0) return buf;

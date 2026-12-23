@@ -30,7 +30,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{StaticResource WarnBrush}" VerticalAlignment="Center" />
-                            <TextBlock x:Name="StatusTitle" Text="Suche Tastatur" Margin="8,0,0,0" FontWeight="SemiBold"
+                            <TextBlock x:Name="StatusTitle" Text="Searching for keyboard" Margin="8,0,0,0" FontWeight="SemiBold"
                                        Foreground="{StaticResource TextBrush}" />
                         </StackPanel>
                         <TextBlock x:Name="StatusDetail" Text="" FontSize="11" Margin="17,3,0,0" TextWrapping="Wrap"
@@ -42,37 +42,37 @@
                     <RadioButton x:Name="NavLighting" Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="True" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE706;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Beleuchtung" FontSize="14" />
+                            <TextBlock Text="Lighting" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavKeymap" Style="{StaticResource NavButton}" GroupName="Nav" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Tastenbelegung" FontSize="14" />
+                            <TextBlock Text="Key mapping" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavMacros" Style="{StaticResource NavButton}" GroupName="Nav" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE943;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Makros" FontSize="14" />
+                            <TextBlock Text="Macros" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavLive" Style="{StaticResource NavButton}" GroupName="Nav" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Live-Effekte" FontSize="14" />
+                            <TextBlock Text="Live effects" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavKnob" Style="{StaticResource NavButton}" GroupName="Nav" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE700;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Knopf-Menü" FontSize="14" />
+                            <TextBlock Text="Knob menu" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" GroupName="Nav" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="26" />
-                            <TextBlock Text="Einstellungen" FontSize="14" />
+                            <TextBlock Text="Settings" FontSize="14" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
@@ -90,10 +90,10 @@
             <Border x:Name="RkWarning" Visibility="Collapsed" Margin="28,18,28,0" Padding="14,10" CornerRadius="8"
                     Background="{StaticResource WarnSoftBrush}" BorderBrush="{StaticResource WarnBrush}" BorderThickness="1">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="RK-Software beenden" Click="OnStopRk" Margin="12,0,0,0" />
+                    <Button DockPanel.Dock="Right" Content="Close RK software" Click="OnStopRk" Margin="12,0,0,0" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}">
-                        <Run FontWeight="SemiBold">Die offizielle RK-Software läuft noch.</Run>
-                        <Run>Beide Programme schreiben in die Tastatur und überschreiben sich sonst gegenseitig.</Run>
+                        <Run FontWeight="SemiBold">The official RK software is still running.</Run>
+                        <Run>Both programs write to the keyboard and would overwrite each other.</Run>
                     </TextBlock>
                 </DockPanel>
             </Border>
@@ -105,7 +105,7 @@
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480">
                     <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="46" HorizontalAlignment="Center"
                                Foreground="{StaticResource SubtleTextBrush}" />
-                    <TextBlock x:Name="OfflineTitle" Text="Tastatur nicht verbunden" FontSize="20" FontWeight="SemiBold"
+                    <TextBlock x:Name="OfflineTitle" Text="Keyboard not connected" FontSize="20" FontWeight="SemiBold"
                                HorizontalAlignment="Center" Margin="0,14,0,8" Foreground="{StaticResource TextBrush}" />
                     <TextBlock x:Name="OfflineText" TextWrapping="Wrap" TextAlignment="Center" FontSize="13"
                                Foreground="{StaticResource SubtleTextBrush}" />

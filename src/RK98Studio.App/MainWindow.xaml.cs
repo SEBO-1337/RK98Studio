@@ -124,11 +124,11 @@ public partial class MainWindow : Window
         var show = _current is { NeedsDevice: true } && !App.Keyboard.IsConnected;
         Offline.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show) return;
-        var rk = App.Keyboard.Status.Contains("RK-Software");
-        OfflineTitle.Text = rk ? "Die RK-Software läuft noch" : "Tastatur nicht verbunden";
+        var rk = App.Keyboard.Status.Contains("RK software");
+        OfflineTitle.Text = rk ? "The RK software is still running" : "Keyboard not connected";
         OfflineText.Text = rk
-            ? "Beide Programme sprechen über denselben Kanal mit der Tastatur. Beende die RK-Software (oben oder über ihr Symbol im Infobereich) – RK98 Studio verbindet sich dann automatisch."
-            : "Schließe die R98Pro per USB-Kabel an. Im Funk- oder Bluetooth-Modus kann RK98 Studio sie noch nicht einstellen.\n\n" + App.Keyboard.Status;
+            ? "Both programs talk to the keyboard over the same channel. Close the RK software (above or via its system tray icon) – RK98 Studio then connects automatically."
+            : "Connect the R98Pro with its USB cable. RK98 Studio cannot configure it in 2.4 GHz or Bluetooth mode yet.\n\n" + App.Keyboard.Status;
     }
 
     /// <summary>Alle geoeffneten Seiten lesen ihre Daten neu aus der Tastatur.</summary>
@@ -142,7 +142,7 @@ public partial class MainWindow : Window
     {
         var ok = App.Keyboard.IsConnected;
         StatusDot.Fill = (Brush)FindResource(ok ? "OkBrush" : "WarnBrush");
-        StatusTitle.Text = ok ? "Verbunden" : "Nicht verbunden";
+        StatusTitle.Text = ok ? "Connected" : "Not connected";
         StatusDetail.Text = ok ? "USB · 258A:0215" : App.Keyboard.Status;
         UpdateOffline();
     }
@@ -180,7 +180,7 @@ public partial class MainWindow : Window
     {
         if (!App.Keyboard.IsConnected)
         {
-            ShowToast("Die Tastatur ist nicht verbunden.", ToastKind.Error);
+            ShowToast("The keyboard is not connected.", ToastKind.Error);
             return false;
         }
         try

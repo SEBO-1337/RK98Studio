@@ -91,7 +91,7 @@ public partial class KeymapPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            if (IsLoaded) Main.ShowToast("Tastenbelegung konnte nicht gelesen werden: " + ex.Message, MainWindow.ToastKind.Error);
+            if (IsLoaded) Main.ShowToast("Could not read the key mapping: " + ex.Message, MainWindow.ToastKind.Error);
         }
     }
 
@@ -127,11 +127,11 @@ public partial class KeymapPage : UserControl, IPage
 
     private string Short(KeyAction a) => App.ProgramKeys.ShortLabel(a) ?? a.Value switch
     {
-        0x08030100 => "Hell +",
-        0x08030200 => "Hell −",
-        0x08040100 => "Tempo +",
-        0x08040200 => "Tempo −",
-        0x07000001 => "Win-Sperre",
+        0x08030100 => "Bright +",
+        0x08030200 => "Bright −",
+        0x08040100 => "Speed +",
+        0x08040200 => "Speed −",
+        0x07000001 => "Win lock",
         _ => a.ShortLabel(MacroName),
     };
 
@@ -155,9 +155,9 @@ public partial class KeymapPage : UserControl, IPage
     {
         foreach (var (btn, idx, name) in new[]
                  {
-                     (KnobLeftBtn, R98ProLayout.KnobLeft, "↺ links"),
-                     (KnobPressBtn, R98ProLayout.KnobPress, "● drücken"),
-                     (KnobRightBtn, R98ProLayout.KnobRight, "↻ rechts"),
+                     (KnobLeftBtn, R98ProLayout.KnobLeft, "↺ left"),
+                     (KnobPressBtn, R98ProLayout.KnobPress, "● press"),
+                     (KnobRightBtn, R98ProLayout.KnobRight, "↻ right"),
                  })
         {
             btn.Content = $"{name}: {Short(_maps[_layer][idx])}";
@@ -193,10 +193,10 @@ public partial class KeymapPage : UserControl, IPage
         var a = _maps[_layer][index];
         var def = R98ProLayout.DefaultFor(_layer)[index];
         SelKey.Text = R98ProLayout.LabelOf(index);
-        SelLayer.Text = _layer == 0 ? "Standard-Ebene" : "Fn-Ebene – wirkt, solange Fn gedrückt ist";
+        SelLayer.Text = _layer == 0 ? "Default layer" : "Fn layer – active while Fn is held";
         SelCurrent.Text = Describe(a);
         SelDefault.Text = def.Describe(MacroName);
-        SelRaw.Text = $"Platz {index} · {a}";
+        SelRaw.Text = $"Slot {index} · {a}";
         LoadEditor(a);
     }
 
@@ -306,12 +306,12 @@ public partial class KeymapPage : UserControl, IPage
         var info = CatDefault.IsChecked == true || CatNone.IsChecked == true || CatMenu.IsChecked == true;
         PanelInfo.Visibility = info ? Visibility.Visible : Visibility.Collapsed;
         if (CatDefault.IsChecked == true && _sel >= 0)
-            PanelInfo.Text = "Setzt die Taste auf ihre Werksbelegung zurück: " + R98ProLayout.DefaultFor(_layer)[_sel].Describe(MacroName);
+            PanelInfo.Text = "Resets the key to its factory default: " + R98ProLayout.DefaultFor(_layer)[_sel].Describe(MacroName);
         else if (CatNone.IsChecked == true)
-            PanelInfo.Text = "Die Taste macht danach nichts mehr.";
+            PanelInfo.Text = "The key will no longer do anything.";
         else if (CatMenu.IsChecked == true)
-            PanelInfo.Text = "Öffnet das kleine Menü von RK98 Studio am Mauszeiger. Was darin steht, legst du auf der Seite „Knopf-Menü“ fest. " +
-                             "Dafür muss RK98 Studio laufen (im Infobereich reicht).";
+            PanelInfo.Text = "Opens the small RK98 Studio menu at the mouse pointer. Choose its entries on the “Knob menu” page. " +
+                             "RK98 Studio has to be running (the system tray is enough).";
         if (CatKey.IsChecked != true) StopCapture();
     }
 
@@ -370,8 +370,8 @@ public partial class KeymapPage : UserControl, IPage
         var a = BuildAction();
         ApplyBtn.IsEnabled = a != null && _sel >= 0 && (a != _maps[_layer][_sel] || ProgramChanged(a.Value));
         ApplyPreview.Text = a == null
-            ? CatProgram.IsChecked == true && _program != null ? "Alle 12 Programmtasten sind schon vergeben." : "Bitte eine Funktion wählen."
-            : "Neu: " + (CatProgram.IsChecked == true && _program != null ? "Startet " + _program.DisplayLabel : Describe(a.Value));
+            ? CatProgram.IsChecked == true && _program != null ? "All 12 program keys are already in use." : "Please choose a function."
+            : "New: " + (CatProgram.IsChecked == true && _program != null ? "Opens " + _program.DisplayLabel : Describe(a.Value));
     }
 
     // ---------- Programmtasten ----------
@@ -405,12 +405,12 @@ public partial class KeymapPage : UserControl, IPage
     private async Task ShowProgramAsync()
     {
         var p = _program;
-        ProgramName.Text = p?.DisplayLabel ?? "Noch nichts gewählt";
-        ProgramPath.Text = p == null ? "" : MenuItemConfig.IsAppsFolder(p.Arg) ? "Programm aus dem Startmenü" : p.Arg;
+        ProgramName.Text = p?.DisplayLabel ?? "Nothing chosen yet";
+        ProgramPath.Text = p == null ? "" : MenuItemConfig.IsAppsFolder(p.Arg) ? "Program from the Start menu" : p.Arg;
         ProgramImage.Source = null;
         ProgramGlyph.Text = p == null ? "\uE8E5" : MenuActions.Icon(p);
         var blocked = LaunchKeys.SlotOf(_sel >= 0 ? _maps[_layer][_sel] : default) is { } s && App.ProgramKeys.Blocked.Contains(s);
-        ProgramWarn.Text = blocked ? "Ein anderes Programm belegt das Tastenkürzel dieser Programmtaste, deshalb startet sie gerade nichts." : "";
+        ProgramWarn.Text = blocked ? "Another program is using the shortcut of this program key, so it does not start anything right now." : "";
         ProgramWarn.Visibility = blocked ? Visibility.Visible : Visibility.Collapsed;
         if (p == null) return;
         var img = await ShellIcons.GetAsync(p.Arg);
@@ -427,9 +427,9 @@ public partial class KeymapPage : UserControl, IPage
         if (layer == 0 && index == R98ProLayout.FnKey && action.Kind != KeyActionType.Fn)
         {
             var r = MessageBox.Show(Main,
-                "Das ist die Fn-Taste. Ohne sie erreichst du die Fn-Ebene (Medien, Licht-Tasten …) nicht mehr.\n\n" +
-                "Du kannst sie hier jederzeit zurücksetzen. Trotzdem ändern?",
-                "Fn-Taste ändern", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                "This is the Fn key. Without it you cannot reach the Fn layer (media, lighting keys …) any more.\n\n" +
+                "You can reset it here at any time. Change it anyway?",
+                "Change Fn key", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
 
@@ -464,12 +464,12 @@ public partial class KeymapPage : UserControl, IPage
     private async void OnResetLayer(object sender, RoutedEventArgs e)
     {
         var layer = _layer;
-        var name = layer == 0 ? "Standard-Ebene" : "Fn-Ebene";
-        var r = MessageBox.Show(Main, $"Alle Tasten der {name} auf die Werksbelegung zurücksetzen?\n\nMakros selbst bleiben erhalten.",
-            "Werkseinstellung", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var name = layer == 0 ? "Default layer" : "Fn layer";
+        var r = MessageBox.Show(Main, $"Reset all keys of the {name} to the factory default?\n\nThe macros themselves are kept.",
+            "Factory default", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         var def = R98ProLayout.DefaultFor(layer);
-        var ok = await Main.RunDevice(() => App.Keyboard.RunAsync(kb => kb.WriteKeymap(layer, def)), $"{name} zurückgesetzt.");
+        var ok = await Main.RunDevice(() => App.Keyboard.RunAsync(kb => kb.WriteKeymap(layer, def)), $"{name} reset.");
         if (ok)
         {
             _maps[layer] = def;
@@ -488,7 +488,7 @@ public partial class KeymapPage : UserControl, IPage
             _capturing = true;
             _captureOtherKey = false;
             _heldModifiers.Clear();
-            CaptureBtn.Content = "Warte auf Taste …";
+            CaptureBtn.Content = "Waiting for a key …";
         }
         else StopCapture();
     }
@@ -497,7 +497,7 @@ public partial class KeymapPage : UserControl, IPage
     {
         _capturing = false;
         CaptureBtn.IsChecked = false;
-        CaptureBtn.Content = "Taste drücken …";
+        CaptureBtn.Content = "Press a key …";
     }
 
     private void OnHookKey(HookKeyEvent e)

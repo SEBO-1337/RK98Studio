@@ -1,30 +1,30 @@
 <Window x:Class="RK98Studio.App.ProgramPickerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Programm auswählen" Width="620" Height="640" MinWidth="560" MinHeight="420"
+        Title="Choose a program" Width="620" Height="640" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource BgBrush}">
     <Grid>
     <DockPanel Margin="22,18,22,20">
-        <TextBlock DockPanel.Dock="Top" Text="Programm auswählen" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+        <TextBlock DockPanel.Dock="Top" Text="Choose a program" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,3,0,12"
-                   Text="Alle Programme aus dem Startmenü. Einfach lostippen zum Suchen, Doppelklick wählt aus." />
+                   Text="All programs from the Start menu. Just start typing to search, double-click to choose." />
 
         <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
             <TextBox x:Name="Search" TextChanged="OnSearch" PreviewKeyDown="OnSearchKey" VerticalContentAlignment="Center" />
-            <TextBlock x:Name="SearchHint" Text="Suchen …" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
+            <TextBlock x:Name="SearchHint" Text="Search …" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
                        Foreground="{StaticResource SubtleTextBrush}" />
         </Grid>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Abbrechen" IsCancel="True" Margin="0,0,8,0" />
-                <Button x:Name="OkBtn" Content="Auswählen" Style="{StaticResource AccentButton}" IsDefault="True" IsEnabled="False" Click="OnOk" />
+                <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+                <Button x:Name="OkBtn" Content="Choose" Style="{StaticResource AccentButton}" IsDefault="True" IsEnabled="False" Click="OnOk" />
             </StackPanel>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Datei …" Click="OnFile" Margin="0,0,8,0"
-                        ToolTip="Ein Programm, eine Verknüpfung oder eine Datei, die nicht im Startmenü steht" />
-                <Button Content="Ordner …" Click="OnFolder" Margin="0,0,8,0" />
-                <Button Content="Webseite …" Click="OnWebsite" />
+                <Button Content="File …" Click="OnFile" Margin="0,0,8,0"
+                        ToolTip="A program, shortcut or file that is not in the Start menu" />
+                <Button Content="Folder …" Click="OnFolder" Margin="0,0,8,0" />
+                <Button Content="Website …" Click="OnWebsite" />
             </StackPanel>
         </DockPanel>
 
@@ -40,7 +40,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock x:Name="Status" Text="Programme werden gelesen …" Style="{StaticResource Hint}" FontSize="13"
+            <TextBlock x:Name="Status" Text="Reading programs …" Style="{StaticResource Hint}" FontSize="13"
                        HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="30" />
         </Grid>
     </DockPanel>

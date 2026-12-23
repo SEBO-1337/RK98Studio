@@ -95,7 +95,7 @@ public class ProtocolTests
         Assert.Equal(KeyActionType.Fn, map[R98ProLayout.FnKey].Kind);
         Assert.Equal(34, R98ProLayout.DefaultFnLayer().Count(a => !a.IsNone));
         foreach (var k in R98ProLayout.Keys)
-            Assert.False(map[k.Index].IsNone, $"Taste {k.Label} ({k.Index}) hat keine Werksbelegung");
+            Assert.False(map[k.Index].IsNone, $"Key {k.Label} ({k.Index}) has no factory default");
     }
 
     [Fact]

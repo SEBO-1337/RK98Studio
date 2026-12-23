@@ -38,12 +38,12 @@ public sealed class ProgramKeyService : IDisposable
 
     /// <summary>Beschreibung fuer die Tastenbelegung; null = keine Programmtaste.</summary>
     public string? Describe(KeyAction a) => LaunchKeys.SlotOf(a) is not { } s ? null
-        : Programs.TryGetValue(s, out var p) ? "Startet " + p.DisplayLabel
-        : $"Programmtaste {s + 1} – in RK98 Studio ist kein Programm dafür hinterlegt";
+        : Programs.TryGetValue(s, out var p) ? "Opens " + p.DisplayLabel
+        : $"Program key {s + 1} – no program is set for it in RK98 Studio";
 
     /// <summary>Kurzname fuer die Tastenkappe; null = keine Programmtaste.</summary>
     public string? ShortLabel(KeyAction a) => LaunchKeys.SlotOf(a) is not { } s ? null
-        : Programs.TryGetValue(s, out var p) ? p.DisplayLabel : $"Programm {s + 1}";
+        : Programs.TryGetValue(s, out var p) ? p.DisplayLabel : $"Program {s + 1}";
 
     public void Assign(int slot, MenuItemConfig program)
     {

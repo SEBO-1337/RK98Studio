@@ -54,14 +54,14 @@ public sealed class HidDevice : IDisposable
         var h = HidNative.CreateFileW(path, HidNative.GenericRead | HidNative.GenericWrite, HidNative.FileShareReadWrite, 0,
             HidNative.OpenExisting, 0, 0);
         if (h.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "HID-Geraet konnte nicht geoeffnet werden");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not open the HID device");
         return new HidDevice(path, h);
     }
 
     public void SetFeature(byte[] report)
     {
         if (!HidNative.HidD_SetFeature(_handle, report, report.Length))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "HidD_SetFeature fehlgeschlagen");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "HidD_SetFeature failed");
     }
 
     public byte[] GetFeature(byte reportId, int length)
@@ -69,7 +69,7 @@ public sealed class HidDevice : IDisposable
         var buf = new byte[length];
         buf[0] = reportId;
         if (!HidNative.HidD_GetFeature(_handle, buf, length))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "HidD_GetFeature fehlgeschlagen");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "HidD_GetFeature failed");
         return buf;
     }
 

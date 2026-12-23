@@ -12,26 +12,26 @@
         <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <RadioButton x:Name="LayerDefault" Style="{StaticResource ChoiceTile}" GroupName="Layer" IsChecked="True"
-                             Checked="OnLayer" Content="Standard-Ebene" />
+                             Checked="OnLayer" Content="Default layer" />
                 <RadioButton x:Name="LayerFn" Style="{StaticResource ChoiceTile}" GroupName="Layer" Checked="OnLayer"
-                             Content="Fn-Ebene (Fn gedrückt)" />
+                             Content="Fn layer (Fn held)" />
             </StackPanel>
             <StackPanel>
-                <TextBlock Text="Tastenbelegung" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Key mapping" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Taste anklicken und rechts eine neue Funktion wählen. Die Belegung wird in der Tastatur gespeichert. Farbig beschriftete Tasten weichen von der Werksbelegung ab." />
+                           Text="Click a key and choose a new function on the right. The mapping is stored in the keyboard. Keys with colored labels differ from the factory default." />
             </StackPanel>
         </DockPanel>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,14" Padding="18,14">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-                    <TextBlock Text="Drehknopf:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource SubtleTextBrush}" />
+                    <TextBlock Text="Knob:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource SubtleTextBrush}" />
                     <ToggleButton x:Name="KnobLeftBtn" Click="OnKnob" Tag="123" Margin="0,0,6,0" Padding="10,5" />
                     <ToggleButton x:Name="KnobPressBtn" Click="OnKnob" Tag="111" Margin="0,0,6,0" Padding="10,5" />
                     <ToggleButton x:Name="KnobRightBtn" Click="OnKnob" Tag="125" Margin="0,0,6,0" Padding="10,5" />
                     <TextBlock x:Name="CaptureSelectHint" Margin="18,0,0,0" VerticalAlignment="Center" FontSize="12"
-                               Foreground="{StaticResource SubtleTextBrush}" Text="Tipp: Eine Taste auf der Tastatur drücken wählt sie hier aus." />
+                               Foreground="{StaticResource SubtleTextBrush}" Text="Tip: Press a key on the keyboard to select it here." />
                 </StackPanel>
                 <c:KeyboardView x:Name="Kb" />
             </DockPanel>
@@ -48,15 +48,15 @@
             <Border Style="{StaticResource Card}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom">
-                        <Button Content="Diese Ebene auf Werkseinstellung" Click="OnResetLayer" HorizontalAlignment="Stretch" />
+                        <Button Content="Reset this layer to factory default" Click="OnResetLayer" HorizontalAlignment="Stretch" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Ausgewählte Taste" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Selected key" Style="{StaticResource SectionTitle}" />
                         <TextBlock x:Name="SelKey" Text="–" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
                         <TextBlock x:Name="SelLayer" Style="{StaticResource Hint}" Margin="0,2,0,12" />
-                        <TextBlock Text="Aktuelle Funktion" Style="{StaticResource Hint}" />
+                        <TextBlock Text="Current function" Style="{StaticResource Hint}" />
                         <TextBlock x:Name="SelCurrent" Text="–" FontSize="14" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,2,0,10" />
-                        <TextBlock Text="Werksbelegung" Style="{StaticResource Hint}" />
+                        <TextBlock Text="Factory default" Style="{StaticResource Hint}" />
                         <TextBlock x:Name="SelDefault" Text="–" FontSize="14" TextWrapping="Wrap" Foreground="{StaticResource SubtleTextBrush}" Margin="0,2,0,10" />
                         <TextBlock x:Name="SelRaw" FontFamily="Consolas" FontSize="11" Foreground="#5D6671" />
                     </StackPanel>
@@ -74,19 +74,19 @@
                                 <Setter Property="Margin" Value="0,0,5,6" />
                             </Style>
                         </WrapPanel.Resources>
-                        <RadioButton x:Name="CatKey" GroupName="Cat" Content="Taste" Checked="OnCategory" IsChecked="True"
-                                     ToolTip="Eine Taste oder Tastenkombination wie Strg+C" />
-                        <RadioButton x:Name="CatMedia" GroupName="Cat" Content="Medien" Checked="OnCategory" />
-                        <RadioButton x:Name="CatMacro" GroupName="Cat" Content="Makro" Checked="OnCategory" />
-                        <RadioButton x:Name="CatProgram" GroupName="Cat" Content="Programm" Checked="OnCategory"
-                                     ToolTip="Startet ein Programm, einen Ordner oder eine Webseite" />
-                        <RadioButton x:Name="CatMenu" GroupName="Cat" Content="Knopf-Menü" Checked="OnCategory" />
-                        <RadioButton x:Name="CatDefault" GroupName="Cat" Content="Werksbelegung" Checked="OnCategory" />
-                        <RadioButton x:Name="CatNone" GroupName="Cat" Content="Deaktivieren" Checked="OnCategory" />
+                        <RadioButton x:Name="CatKey" GroupName="Cat" Content="Key" Checked="OnCategory" IsChecked="True"
+                                     ToolTip="A key or key combination such as Ctrl+C" />
+                        <RadioButton x:Name="CatMedia" GroupName="Cat" Content="Media" Checked="OnCategory" />
+                        <RadioButton x:Name="CatMacro" GroupName="Cat" Content="Macro" Checked="OnCategory" />
+                        <RadioButton x:Name="CatProgram" GroupName="Cat" Content="Program" Checked="OnCategory"
+                                     ToolTip="Opens a program, folder or website" />
+                        <RadioButton x:Name="CatMenu" GroupName="Cat" Content="Knob menu" Checked="OnCategory" />
+                        <RadioButton x:Name="CatDefault" GroupName="Cat" Content="Factory default" Checked="OnCategory" />
+                        <RadioButton x:Name="CatNone" GroupName="Cat" Content="Disable" Checked="OnCategory" />
                     </WrapPanel>
 
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                        <Button x:Name="ApplyBtn" DockPanel.Dock="Left" Content="Übernehmen" Style="{StaticResource AccentButton}" Click="OnApply" />
+                        <Button x:Name="ApplyBtn" DockPanel.Dock="Left" Content="Apply" Style="{StaticResource AccentButton}" Click="OnApply" />
                         <TextBlock x:Name="ApplyPreview" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                    Foreground="{StaticResource SubtleTextBrush}" />
                     </DockPanel>
@@ -95,23 +95,23 @@
                         <!-- Taste / Kombination -->
                         <DockPanel x:Name="PanelKey">
                             <StackPanel DockPanel.Dock="Top">
-                                <TextBlock Text="Modifier (optional, für Kombinationen wie Strg+C)" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                                <TextBlock Text="Modifiers (optional, for combinations such as Ctrl+C)" Style="{StaticResource Hint}" Margin="0,0,0,6" />
                                 <WrapPanel x:Name="ModPanel" Margin="0,0,0,10">
                                     <WrapPanel.Resources>
                                         <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                                             <Setter Property="MinWidth" Value="0" />
                                         </Style>
                                     </WrapPanel.Resources>
-                                    <CheckBox Content="Strg" Tag="1" Margin="0,0,14,0" Click="OnEditorChanged" />
+                                    <CheckBox Content="Ctrl" Tag="1" Margin="0,0,14,0" Click="OnEditorChanged" />
                                     <CheckBox Content="Shift" Tag="2" Margin="0,0,14,0" Click="OnEditorChanged" />
                                     <CheckBox Content="Alt" Tag="4" Margin="0,0,14,0" Click="OnEditorChanged" />
                                     <CheckBox Content="AltGr" Tag="64" Margin="0,0,14,0" Click="OnEditorChanged" />
                                     <CheckBox Content="Win" Tag="8" Margin="0,0,14,0" Click="OnEditorChanged" />
                                 </WrapPanel>
                                 <DockPanel Margin="0,0,0,8">
-                                    <ToggleButton x:Name="CaptureBtn" DockPanel.Dock="Right" Content="Taste drücken …" Margin="8,0,0,0" Click="OnCapture" />
+                                    <ToggleButton x:Name="CaptureBtn" DockPanel.Dock="Right" Content="Press a key …" Margin="8,0,0,0" Click="OnCapture" />
                                     <TextBox x:Name="KeySearch" TextChanged="OnKeySearch" VerticalContentAlignment="Center"
-                                             ToolTip="Taste suchen, z. B. „F13“, „Entf“ oder „Druck“" />
+                                             ToolTip="Search for a key, e.g. “F13”, “Del” or “PrtSc”" />
                                 </DockPanel>
                             </StackPanel>
                             <ListBox x:Name="KeyList" SelectionChanged="OnEditorChanged" IsSynchronizedWithCurrentItem="False" DisplayMemberPath="Display"
@@ -139,44 +139,44 @@
 
                         <!-- Makro -->
                         <StackPanel x:Name="PanelMacro" Visibility="Collapsed">
-                            <TextBlock Text="Makro" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <TextBlock Text="Macro" Style="{StaticResource Hint}" Margin="0,0,0,4" />
                             <ComboBox x:Name="MacroCombo" DisplayMemberPath="Name" SelectionChanged="OnEditorChanged" Margin="0,0,0,12" />
                             <TextBlock x:Name="NoMacros" Style="{StaticResource Hint}" Visibility="Collapsed" Margin="0,0,0,12">
-                                Noch keine Makros in der Tastatur. Lege zuerst auf der Seite „Makros“ eines an.
+                                No macros in the keyboard yet. Create one on the “Macros” page first.
                             </TextBlock>
-                            <TextBlock Text="Abspielen" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <TextBlock Text="Playback" Style="{StaticResource Hint}" Margin="0,0,0,4" />
                             <RadioButton x:Name="ModeCount" GroupName="MacroMode" IsChecked="True" Click="OnEditorChanged" Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Anzahl Durchläufe:" VerticalAlignment="Center" />
+                                    <TextBlock Text="Number of runs:" VerticalAlignment="Center" />
                                     <TextBox x:Name="MacroCount" Text="1" Width="56" Margin="8,0,0,0" TextChanged="OnEditorChanged" />
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="ModeHeld" GroupName="MacroMode" Content="Wiederholen, solange die Taste gedrückt ist" Click="OnEditorChanged" Margin="0,0,0,6" />
-                            <RadioButton x:Name="ModeToggle" GroupName="MacroMode" Content="Wiederholen, bis die Taste erneut gedrückt wird" Click="OnEditorChanged" />
+                            <RadioButton x:Name="ModeHeld" GroupName="MacroMode" Content="Repeat while the key is held" Click="OnEditorChanged" Margin="0,0,0,6" />
+                            <RadioButton x:Name="ModeToggle" GroupName="MacroMode" Content="Repeat until the key is pressed again" Click="OnEditorChanged" />
                         </StackPanel>
 
                         <!-- Programm -->
                         <StackPanel x:Name="PanelProgram" Visibility="Collapsed">
-                            <TextBlock Text="Startet ein Programm, einen Ordner oder eine Webseite." Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,10" />
+                            <TextBlock Text="Opens a program, folder or website." Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,10" />
                             <Border CornerRadius="8" Padding="12,10" Background="#262B33" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="Programm wählen …" Click="OnPickProgram" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="Choose program …" Click="OnPickProgram" VerticalAlignment="Center" Margin="10,0,0,0" />
                                     <Grid Width="34" VerticalAlignment="Center">
                                         <TextBlock x:Name="ProgramGlyph" Text="&#xE8E5;" FontFamily="{StaticResource IconFont}" FontSize="18"
                                                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                         <Image x:Name="ProgramImage" Width="24" Height="24" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </Grid>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="ProgramName" Text="Noch nichts gewählt" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock x:Name="ProgramName" Text="Nothing chosen yet" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="ProgramPath" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
                             <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                       Text="Tipp: Auf der Fn-Ebene behält die Taste ihre normale Funktion – dann startet z. B. erst Fn+F1 das Programm." />
+                                       Text="Tip: On the Fn layer the key keeps its normal function – then only Fn+F1, for example, starts the program." />
                             <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Text="Die Tastatur sendet dafür Strg+Alt+Shift+F1 bis F12, RK98 Studio startet das Programm. Die App muss dazu laufen, im Infobereich reicht. Bis zu 12 verschiedene Programme." />
+                                       Text="The keyboard sends Ctrl+Alt+Shift+F1 to F12 and RK98 Studio starts the program. The app has to be running, the system tray is enough. Up to 12 different programs." />
                             <TextBlock x:Name="ProgramWarn" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"
                                        Foreground="{StaticResource WarnBrush}" Visibility="Collapsed" />
                         </StackPanel>

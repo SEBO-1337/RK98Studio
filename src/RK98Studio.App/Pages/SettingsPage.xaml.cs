@@ -30,7 +30,7 @@ public partial class SettingsPage : UserControl, IPage
     {
         AutostartBox.IsChecked = Autostart.IsEnabled;
         TrayBox.IsChecked = App.Settings.CloseToTray;
-        DevStatus.Text = App.Keyboard.IsConnected ? "Verbunden" : App.Keyboard.Status;
+        DevStatus.Text = App.Keyboard.IsConnected ? "Connected" : App.Keyboard.Status;
     }
 
     public void OnHidden() { }
@@ -41,7 +41,7 @@ public partial class SettingsPage : UserControl, IPage
         {
             var hs = await App.Keyboard.RunAsync(kb => kb.Handshake());
             DevHandshake.Text = Convert.ToHexString(hs);
-            DevStatus.Text = "Verbunden";
+            DevStatus.Text = "Connected";
         }
         catch (Exception ex)
         {
@@ -57,7 +57,7 @@ public partial class SettingsPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            Main.ShowToast("Autostart konnte nicht geändert werden: " + ex.Message, MainWindow.ToastKind.Error);
+            Main.ShowToast("Could not change autostart: " + ex.Message, MainWindow.ToastKind.Error);
             AutostartBox.IsChecked = Autostart.IsEnabled;
         }
     }
@@ -77,9 +77,9 @@ public partial class SettingsPage : UserControl, IPage
     {
         var dlg = new SaveFileDialog
         {
-            Title = "Sicherung speichern",
-            Filter = "RK98-Sicherung (*.rk98.json)|*.rk98.json|JSON (*.json)|*.json",
-            FileName = $"R98Pro-Sicherung {DateTime.Now:yyyy-MM-dd HHmm}.rk98.json",
+            Title = "Save backup",
+            Filter = "RK98 backup (*.rk98.json)|*.rk98.json|JSON (*.json)|*.json",
+            FileName = $"R98Pro backup {DateTime.Now:yyyy-MM-dd HHmm}.rk98.json",
         };
         if (dlg.ShowDialog(Main) != true) return;
         KeyboardSnapshot? snap = null;
@@ -87,11 +87,11 @@ public partial class SettingsPage : UserControl, IPage
         try
         {
             await File.WriteAllTextAsync(dlg.FileName, JsonSerializer.Serialize(snap, Json));
-            Main.ShowToast("Sicherung gespeichert: " + Path.GetFileName(dlg.FileName));
+            Main.ShowToast("Backup saved: " + Path.GetFileName(dlg.FileName));
         }
         catch (Exception ex)
         {
-            Main.ShowToast("Datei konnte nicht gespeichert werden: " + ex.Message, MainWindow.ToastKind.Error);
+            Main.ShowToast("Could not save the file: " + ex.Message, MainWindow.ToastKind.Error);
         }
     }
 
@@ -99,44 +99,44 @@ public partial class SettingsPage : UserControl, IPage
     {
         var dlg = new OpenFileDialog
         {
-            Title = "Sicherung einspielen",
-            Filter = "RK98-Sicherung (*.rk98.json;*.json)|*.rk98.json;*.json",
+            Title = "Restore backup",
+            Filter = "RK98 backup (*.rk98.json;*.json)|*.rk98.json;*.json",
         };
         if (dlg.ShowDialog(Main) != true) return;
         KeyboardSnapshot snap;
         try
         {
             snap = JsonSerializer.Deserialize<KeyboardSnapshot>(await File.ReadAllTextAsync(dlg.FileName))
-                   ?? throw new InvalidDataException("leere Datei");
+                   ?? throw new InvalidDataException("empty file");
             Validate(snap);
         }
         catch (Exception ex)
         {
-            Main.ShowToast("Keine gültige Sicherung: " + ex.Message, MainWindow.ToastKind.Error);
+            Main.ShowToast("Not a valid backup: " + ex.Message, MainWindow.ToastKind.Error);
             return;
         }
         var macros = MacroCodec.Decode(snap.Macros);
         var r = MessageBox.Show(Main,
-            $"Sicherung vom {snap.Created:dd.MM.yyyy HH:mm} einspielen?\n\n" +
-            $"Das überschreibt Licht, Farben, Tastenbelegung und Makros ({macros.Count}) in der Tastatur.",
-            "Sicherung einspielen", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            $"Restore the backup from {snap.Created:yyyy-MM-dd HH:mm}?\n\n" +
+            $"This overwrites the lighting, colors, key mapping and macros ({macros.Count}) in the keyboard.",
+            "Restore backup", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return;
         App.LiveCtl.EndPreview();
-        if (await Main.RunDevice(() => App.Keyboard.RunAsync(kb => kb.WriteAll(snap)), "Sicherung eingespielt."))
+        if (await Main.RunDevice(() => App.Keyboard.RunAsync(kb => kb.WriteAll(snap)), "Backup restored."))
             ReloadPages();
     }
 
     /// <summary>Prueft eine Sicherung, bevor irgendetwas in die Tastatur geschrieben wird.</summary>
     private static void Validate(KeyboardSnapshot s)
     {
-        if (s.Device != "258A:0215") throw new InvalidDataException($"die Sicherung stammt von einem anderen Gerät ({s.Device})");
+        if (s.Device != "258A:0215") throw new InvalidDataException($"the backup is from a different device ({s.Device})");
         if (s.Settings.Length != LightingSettings.Length || !new LightingSettings(s.Settings).LooksValid)
-            throw new InvalidDataException("Licht-Einstellungen beschädigt");
-        if (s.EffectColors.Length != EffectColors.Length) throw new InvalidDataException("Effektfarben beschädigt");
-        if (s.CustomColors.Length != R98Packet.ColorLength) throw new InvalidDataException("eigene Farben beschädigt");
+            throw new InvalidDataException("lighting settings are damaged");
+        if (s.EffectColors.Length != EffectColors.Length) throw new InvalidDataException("effect colors are damaged");
+        if (s.CustomColors.Length != R98Packet.ColorLength) throw new InvalidDataException("custom colors are damaged");
         if (s.Keymaps.Length is < 2 or > 4 || s.Keymaps.Any(k => k.Length != R98Packet.KeymapLength))
-            throw new InvalidDataException("Tastenbelegung beschädigt");
-        if (s.Macros.Length is < 4 or > MacroCodec.Capacity) throw new InvalidDataException("Makros beschädigt");
+            throw new InvalidDataException("key mapping is damaged");
+        if (s.Macros.Length is < 4 or > MacroCodec.Capacity) throw new InvalidDataException("macros are damaged");
     }
 
     // ---------- Zuruecksetzen ----------
@@ -144,22 +144,22 @@ public partial class SettingsPage : UserControl, IPage
     private async void OnResetKeymap(object sender, RoutedEventArgs e)
     {
         var r = MessageBox.Show(Main,
-            "Standard- und Fn-Ebene (inklusive Drehknopf) auf die Werksbelegung zurücksetzen?\n\nMakros bleiben gespeichert, liegen danach aber auf keiner Taste mehr.",
-            "Tastenbelegung zurücksetzen", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "Reset the default and Fn layer (including the knob) to the factory default?\n\nMacros stay stored but are no longer assigned to any key.",
+            "Reset key mapping", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         if (await Main.RunDevice(() => App.Keyboard.RunAsync(kb =>
             {
                 kb.WriteKeymap(0, R98ProLayout.DefaultLayer());
                 kb.WriteKeymap(1, R98ProLayout.DefaultFnLayer());
-            }), "Tastenbelegung zurückgesetzt."))
+            }), "Key mapping reset."))
             ReloadPages();
     }
 
     private async void OnClearMacros(object sender, RoutedEventArgs e)
     {
         var r = MessageBox.Show(Main,
-            "Alle Makros in der Tastatur löschen? Tasten, auf denen ein Makro liegt, haben danach keine Funktion.\n\nDas lässt sich nur mit einer Sicherung rückgängig machen.",
-            "Makros löschen", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            "Delete all macros in the keyboard? Keys with a macro will have no function afterwards.\n\nThis can only be undone with a backup.",
+            "Delete macros", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return;
         if (await Main.RunDevice(() => App.Keyboard.RunAsync(kb =>
             {
@@ -176,7 +176,7 @@ public partial class SettingsPage : UserControl, IPage
                     }
                     if (changed) kb.WriteKeymap(layer, map);
                 }
-            }), "Alle Makros gelöscht."))
+            }), "All macros deleted."))
             ReloadPages();
     }
 
@@ -199,6 +199,6 @@ public partial class SettingsPage : UserControl, IPage
             }
             dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar));
         }
-        Main.ShowToast("docs\\PROTOCOL.md nicht gefunden.", MainWindow.ToastKind.Error);
+        Main.ShowToast("docs\\PROTOCOL.md not found.", MainWindow.ToastKind.Error);
     }
 }

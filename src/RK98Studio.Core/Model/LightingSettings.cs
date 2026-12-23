@@ -14,7 +14,7 @@ public sealed class LightingSettings
 
     public LightingSettings(byte[] raw)
     {
-        if (raw.Length != Length) throw new ArgumentException($"Einstellungsblock muss {Length} Byte lang sein");
+        if (raw.Length != Length) throw new ArgumentException($"The settings block must be {Length} bytes long");
         _raw = (byte[])raw.Clone();
     }
 
@@ -92,7 +92,7 @@ public sealed class EffectColors
 
     public EffectColors(byte[] raw)
     {
-        if (raw.Length != Length) throw new ArgumentException($"Effektfarben muessen {Length} Byte lang sein");
+        if (raw.Length != Length) throw new ArgumentException($"Effect colors must be {Length} bytes long");
         _raw = (byte[])raw.Clone();
     }
 

@@ -74,8 +74,8 @@ public partial class App : Application
             try { await SetHardwareEffectAsync(id); }
             catch (Exception ex) { _tray.ShowBalloon("RK98 Studio", ex.Message); }
         };
-        KnobMenu.Failed += msg => _tray?.ShowBalloon("Knopf-Menü", msg);
-        ProgramKeys.Failed += msg => _tray?.ShowBalloon("Programmtaste", msg);
+        KnobMenu.Failed += msg => _tray?.ShowBalloon("Knob menu", msg);
+        ProgramKeys.Failed += msg => _tray?.ShowBalloon("Program key", msg);
         LiveCtl.Changed += () => Dispatcher.BeginInvoke(() => _tray?.SetLiveChecked(LiveCtl.IsPreviewing ? null : LiveCtl.Current?.Name));
         Keyboard.ConnectionChanged += () => Dispatcher.BeginInvoke(() => _tray?.SetStatus("RK98 Studio – " + Keyboard.Status));
 
@@ -100,7 +100,7 @@ public partial class App : Application
     /// <summary>Eingebauten Effekt waehlen. Ein laufender Live-Effekt wuerde ihn verdecken und endet deshalb.</summary>
     public static Task SetHardwareEffectAsync(byte id)
     {
-        if (!Keyboard.IsConnected) throw new KeyboardNotFoundException("Die Tastatur ist nicht verbunden.");
+        if (!Keyboard.IsConnected) throw new KeyboardNotFoundException("The keyboard is not connected.");
         if (LiveCtl.Current != null) LiveCtl.Stop();
         return Keyboard.UpdateSettingsAsync(s => s.ActiveEffect = id);
     }
@@ -150,7 +150,7 @@ public partial class App : Application
     private static async Task DeviceReport(string dir)
     {
         var log = new System.Text.StringBuilder();
-        log.AppendLine($"Status: {Keyboard.Status} (verbunden: {Keyboard.IsConnected})");
+        log.AppendLine($"Status: {Keyboard.Status} (connected: {Keyboard.IsConnected})");
         if (Keyboard.IsConnected)
         {
             log.Append(await Keyboard.RunAsync(kb =>
@@ -159,22 +159,22 @@ public partial class App : Application
                 sb.AppendLine("Handshake: " + Convert.ToHexString(kb.Handshake()));
                 var st = kb.ReadSettings();
                 var id = st.ActiveEffect;
-                sb.AppendLine($"Effekt: {id} ({HardwareEffects.Get(id)?.Name}), Helligkeit {st.GetBrightnessLevel(id)}, " +
-                              $"Tempo {st.GetSpeed(id)}, Farbmix {st.GetColorMix(id)}, gültig {st.LooksValid}");
-                sb.AppendLine($"Effektfarbe: {kb.ReadEffectColors().GetColor(id)}");
+                sb.AppendLine($"Effect: {id} ({HardwareEffects.Get(id)?.Name}), brightness {st.GetBrightnessLevel(id)}, " +
+                              $"speed {st.GetSpeed(id)}, color mix {st.GetColorMix(id)}, valid {st.LooksValid}");
+                sb.AppendLine($"Effect color: {kb.ReadEffectColors().GetColor(id)}");
                 var custom = kb.ReadCustomColors();
-                sb.AppendLine($"Eigene Farben: {custom.Count(c => !c.IsBlack)} Plätze nicht schwarz");
+                sb.AppendLine($"Custom colors: {custom.Count(c => !c.IsBlack)} slots not black");
                 var macros = kb.ReadMacros();
                 for (var layer = 0; layer < 2; layer++)
                 {
                     var map = kb.ReadKeymap(layer);
                     var def = R98ProLayout.DefaultFor(layer);
                     var diffs = Enumerable.Range(0, map.Length).Where(i => map[i] != def[i]).ToList();
-                    sb.AppendLine($"Ebene {layer}: {diffs.Count} Abweichungen von der Werksbelegung");
+                    sb.AppendLine($"Layer {layer}: {diffs.Count} differences from the factory default");
                     foreach (var i in diffs)
-                        sb.AppendLine($"   {R98ProLayout.LabelOf(i)} ({i}): {map[i].Describe(m => m < macros.Count ? macros[m].Name : null)} [{map[i]}], Werk: {def[i]} ");
+                        sb.AppendLine($"   {R98ProLayout.LabelOf(i)} ({i}): {map[i].Describe(m => m < macros.Count ? macros[m].Name : null)} [{map[i]}], factory: {def[i]} ");
                 }
-                sb.AppendLine($"Makros: {macros.Count}");
+                sb.AppendLine($"Macros: {macros.Count}");
                 foreach (var m in macros)
                     sb.AppendLine($"   {m.Name}: {string.Join(", ", m.Events.Select(e => e.Label + " " + e.DelayAfterMs + "ms"))}");
                 return sb.ToString();
@@ -192,11 +192,11 @@ public partial class App : Application
         Keyboard.Live.FrameRendered += _ => Interlocked.Increment(ref frames);
         Keyboard.Live.SendFailed += ex => error ??= ex.Message;
         win.Navigate("live");
-        foreach (var (name, c) in new[] { ("rot", new Rgb(255, 0, 0)), ("grün", new Rgb(0, 255, 0)), ("blau", new Rgb(0, 0, 255)) })
+        foreach (var (name, c) in new[] { ("red", new Rgb(255, 0, 0)), ("green", new Rgb(0, 255, 0)), ("blue", new Rgb(0, 0, 255)) })
         {
             LiveCtl.ShowPreview(Enumerable.Repeat(c, R98ProLayout.SlotCount).ToArray());
             await Task.Delay(4000);
-            log.AppendLine($"{name}: {frames} Bilder gesendet");
+            log.AppendLine($"{name}: {frames} frames sent");
         }
         LiveCtl.EndPreview();
         LiveCtl.Start(LiveCtl.Fire);
@@ -204,7 +204,7 @@ public partial class App : Application
         await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         Snap(win, System.IO.Path.Combine(dir, "live-fire.png"));
         LiveCtl.Stop();
-        log.AppendLine($"Feuer: {frames} Bilder gesendet insgesamt, Fehler: {error ?? "keiner"}");
+        log.AppendLine($"Fire: {frames} frames sent in total, errors: {error ?? "none"}");
         await System.IO.File.WriteAllTextAsync(System.IO.Path.Combine(dir, "live.txt"), log.ToString());
     }
 
@@ -240,8 +240,8 @@ public partial class App : Application
         if (!Settings.AskedCloseToTray)
         {
             var r = MessageBox.Show(
-                "Soll RK98 Studio beim Schließen im Infobereich weiterlaufen?\n\n" +
-                "Das ist nötig, damit Live-Effekte (Feuer, Musik …) weiterlaufen. Ändern kannst du das jederzeit unter Einstellungen.",
+                "Should RK98 Studio keep running in the system tray when you close it?\n\n" +
+                "This is needed for live effects (Fire, Music …) to keep running. You can change it at any time under Settings.",
                 "RK98 Studio", MessageBoxButton.YesNo, MessageBoxImage.Question);
             Settings.CloseToTray = r == MessageBoxResult.Yes;
             Settings.AskedCloseToTray = true;
@@ -303,7 +303,7 @@ public partial class App : Application
             ExitApp();
             return;
         }
-        MessageBox.Show("Unerwarteter Fehler:\n\n" + e.Exception.Message, "RK98 Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show("Unexpected error:\n\n" + e.Exception.Message, "RK98 Studio", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

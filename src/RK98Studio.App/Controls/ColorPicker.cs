@@ -43,9 +43,9 @@ public sealed class ColorPicker : UserControl
         root.Children.Add(_row);
         Content = root;
 
-        AutomationProperties.SetName(_hex, "Farbe als Hex-Wert");
-        _field.ToolTip = "Sättigung und Helligkeit";
-        _hueBar.ToolTip = "Farbton";
+        AutomationProperties.SetName(_hex, "Color as hex value");
+        _field.ToolTip = "Saturation and brightness";
+        _hueBar.ToolTip = "Hue";
         _field.Picked += (s, v) => PickHsv(_h, s, v);
         _hueBar.Picked += h => PickHsv(h, _s, _v);
         _hex.LostFocus += (_, _) => CommitHex();
@@ -104,7 +104,7 @@ public sealed class ColorPicker : UserControl
                 Margin = new Thickness(0, 4, 6, 6),
                 ToolTip = c.Hex,
             };
-            AutomationProperties.SetName(b, "Farbe " + c.Hex);
+            AutomationProperties.SetName(b, "Color " + c.Hex);
             b.Click += (_, _) => Pick(c);
             _row.Children.Add(b);
         }

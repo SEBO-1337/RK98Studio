@@ -1,292 +1,290 @@
 # RK98 Studio
 
-Eigene Windows-App für die Tastatur **RK ROYAL KLUDGE R98Pro** (deutsches ISO-Layout, USB `258A:0215`), als Ersatz für
-die offizielle RK-Software: Beleuchtung, Tastenbelegung, Makros und dazu Dinge, die die Tastatur allein nicht kann –
-Live-Effekte, ein Menü auf dem Drehknopf und Tasten, die Programme starten.
+A custom Windows app for the **RK ROYAL KLUDGE R98Pro** keyboard (German ISO layout, USB `258A:0215`), replacing the
+official RK software: lighting, key mapping and macros, plus things the keyboard cannot do on its own – live effects, a
+menu on the knob and keys that start programs.
 
-![Seite „Beleuchtung“](docs/bilder/beleuchtung.png)
+![“Lighting” page](docs/bilder/beleuchtung.png)
 
-> Inoffizielles Projekt ohne Verbindung zu RK ROYAL KLUDGE. Das USB-Protokoll wurde durch Mitschneiden der offiziellen
-> Software ermittelt. Benutzung auf eigene Gefahr, am besten zuerst eine [Sicherung](#sicherung-und-zurücksetzen) anlegen.
+> Unofficial project, not affiliated with RK ROYAL KLUDGE. The USB protocol was worked out by recording the traffic of the
+> official software. Use at your own risk, and preferably create a [backup](#backup-and-reset) first.
 
-## Inhalt
+## Contents
 
-- [Funktionen im Überblick](#funktionen-im-überblick)
-- [Voraussetzungen](#voraussetzungen)
-- [Installieren und starten](#installieren-und-starten)
-- [Bedienung](#bedienung)
-- [Was wird wo gespeichert?](#was-wird-wo-gespeichert)
-- [Wie es funktioniert](#wie-es-funktioniert)
-- [Projektaufbau](#projektaufbau)
-- [Entwicklung](#entwicklung)
-- [Problemlösung](#problemlösung)
-- [Grenzen](#grenzen)
-- [Lizenz](#lizenz)
+- [Features at a glance](#features-at-a-glance)
+- [Requirements](#requirements)
+- [Install and start](#install-and-start)
+- [Usage](#usage)
+- [What is stored where?](#what-is-stored-where)
+- [How it works](#how-it-works)
+- [Project structure](#project-structure)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
+- [Limitations](#limitations)
+- [License](#license)
 
-## Funktionen im Überblick
+## Features at a glance
 
-| Bereich | Was geht | Gespeichert in |
+| Area | What you can do | Stored in |
 |---|---|---|
-| Beleuchtung | alle 15 eingebauten Effekte, Helligkeit, Tempo, feste Farbe oder Farbmix | Tastatur |
-| Eigene Farben | Farbe pro Taste malen, mit Live-Vorschau auf der Tastatur | Tastatur |
-| Tastenbelegung | Standard- und Fn-Ebene, Drehknopf; Tasten, Kombinationen, Medien, Makros, Werksbelegung | Tastatur |
-| Makros | aufnehmen, bearbeiten (Pausen, Reihenfolge), Speicheranzeige | Tastatur |
-| Live-Effekte | Feuer, Regenbogenwelle, Tipp-Reaktion, Musik, CPU-Last | nur solange die App läuft |
-| Knopf-Menü | Drehknopf drücken öffnet ein Menü am Mauszeiger: Medien, Licht- und Live-Effekte, Programme, Ordner, Webseiten | Belegung: Tastatur, Menü: App |
-| Programmtasten | jede Taste (auch Fn+Taste) startet ein Programm, einen Ordner oder eine Webseite, bis zu 12 verschiedene | Belegung: Tastatur, Programm: App |
-| Sonstiges | Sicherung/Wiederherstellung als Datei, Werksbelegung, Infobereich, Autostart | – |
+| Lighting | all 15 built-in effects, brightness, speed, fixed color or color mix | keyboard |
+| Custom colors | paint a color per key, with a live preview on the keyboard | keyboard |
+| Key mapping | default and Fn layer, knob; keys, combinations, media, macros, factory default | keyboard |
+| Macros | record, edit (delays, order), memory display | keyboard |
+| Live effects | Fire, Rainbow wave, Typing ripples, Music, CPU load | only while the app is running |
+| Knob menu | pressing the knob opens a menu at the mouse pointer: media, lighting and live effects, programs, folders, websites | mapping: keyboard, menu: app |
+| Program keys | any key (including Fn+key) opens a program, folder or website, up to 12 different ones | mapping: keyboard, program: app |
+| Other | backup/restore as a file, factory key mapping, system tray, autostart | – |
 
-Alles, was in der Tastatur gespeichert ist, funktioniert auch ohne laufende App.
+Everything stored in the keyboard also works while the app is not running.
 
-## Voraussetzungen
+## Requirements
 
-- Windows (64 Bit)
-- RK R98Pro in der deutschen Ausführung, per **USB-Kabel** angeschlossen
+- Windows (64-bit)
+- RK R98Pro with the German layout, connected by **USB cable**
 
-Andere RK-Modelle oder Layouts werden nicht unterstützt: Tastenpositionen und Werksbelegung sind fest für die R98Pro DE
-hinterlegt.
+Other RK models or layouts are not supported: key positions and the factory mapping are hard-coded for the R98Pro DE.
 
-Nur wer die App selbst baut, braucht das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+You only need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) if you build the app yourself.
 
-## Installieren und starten
+## Install and start
 
-1. **Die offizielle RK-Software beenden.** Beide Programme sprechen über denselben Kanal mit der Tastatur;
-   RK98 Studio wartet deshalb, solange die RK-Software läuft.
-2. Tastatur per USB-Kabel anschließen.
-3. Unter [Releases](https://github.com/SEBO-1337/RK98Studio/releases) die ZIP-Datei herunterladen, in einen eigenen
-   Ordner entpacken und `RK98Studio.exe` starten. .NET muss dafür nicht installiert sein.
+1. **Close the official RK software.** Both programs talk to the keyboard over the same channel, so RK98 Studio waits as
+   long as the RK software is running.
+2. Connect the keyboard with its USB cable.
+3. Download the ZIP file from [Releases](https://github.com/SEBO-1337/RK98Studio/releases), extract it to its own folder
+   and start `RK98Studio.exe`. .NET does not have to be installed.
 
-Das Programm ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen.
+The program is not signed, so Windows SmartScreen may show a warning on first start. Version 0.1.0 still has a German user
+interface; the English one is newer than that release.
 
-Aus dem Quelltext startet die App im Projektordner so:
+To start the app from source, run this in the project folder:
 
 ```powershell
 dotnet run --project src\RK98Studio.App
 ```
 
-Unten links zeigt die App, ob die Tastatur verbunden ist. An- und Abstecken erkennt sie von selbst. Ein zweiter Start
-holt nur das schon laufende Fenster nach vorn.
+The bottom left corner shows whether the keyboard is connected. The app detects plugging and unplugging by itself. Starting
+it a second time only brings the running window to the front.
 
-| Startoption | Wirkung |
+| Option | Effect |
 |---|---|
-| `--tray` | startet unsichtbar im Infobereich (so nutzt sie auch der Autostart) |
-| `--offline` | verbindet sich nicht mit der Tastatur, liest und speichert keine Einstellungen |
+| `--tray` | starts hidden in the system tray (autostart uses this) |
+| `--offline` | does not connect to the keyboard and neither reads nor saves settings |
 
-Weitere Optionen für Tests stehen unter [Entwicklung](#entwicklung).
+More options for testing are listed under [Development](#development).
 
-## Bedienung
+## Usage
 
-### Beleuchtung
+### Lighting
 
-Effekt links wählen, dann Helligkeit, Tempo und Farbe einstellen. **Farbmix** nimmt bunte Farben statt einer festen.
-Nicht jeder Effekt kennt alle Einstellungen, der Regenbogen hat zum Beispiel keine wählbare Farbe. Änderungen landen
-direkt in der Tastatur.
+Choose an effect on the left, then set brightness, speed and color. **Color mix** uses many colors instead of a fixed one.
+Not every effect has every setting; Rainbow, for example, has no selectable color. Changes go straight to the keyboard.
 
-Neben den deutschen Namen steht der Name aus der RK-Software: Dauerlicht, Atmen, Regenbogen, Aufblitzen, Regentropfen,
-Regenbogenrad, Wellenringe, Sternenhimmel, Retro-Schlange, Neonstrom, Reaktion, Sinuswelle, Windmühle, Farbwasserfall und
-Aufblühen.
+The name used by the RK software is shown next to each effect: Static, Breathing, Rainbow, Flash, Raindrops, Rainbow wheel,
+Ripples, Starry sky, Retro snake, Neon stream, Reaction, Sine wave, Windmill, Color waterfall and Blossom.
 
-**Eigene Farben:** Farbe wählen, dann Tasten anklicken oder mit gedrückter Maus übermalen. Die Tastatur zeigt das sofort
-als Vorschau, gespeichert wird erst auf Knopfdruck.
+**Custom colors:** pick a color, then click keys or paint over them with the mouse button held. The keyboard previews this
+immediately; it is only stored when you click **Save to keyboard**.
 
-### Tastenbelegung
+### Key mapping
 
-![Seite „Tastenbelegung“](docs/bilder/tastenbelegung.png)
+![“Key mapping” page](docs/bilder/tastenbelegung.png)
 
-Taste im Bild anklicken (oder auf der Tastatur drücken), rechts die neue Funktion wählen und **Übernehmen**. Oben rechts
-wechselt man zwischen Standard-Ebene und Fn-Ebene. Farbig beschriftete Tasten weichen von der Werksbelegung ab. Der
-Drehknopf hat drei eigene Plätze: links drehen, drücken, rechts drehen.
+Click a key in the picture (or press it on the keyboard), choose the new function on the right and click **Apply**. Switch
+between the default layer and the Fn layer at the top right. Keys with colored labels differ from the factory default. The
+knob has three slots of its own: turn left, press, turn right.
 
-| Funktion | Bedeutung |
+| Function | Meaning |
 |---|---|
-| Taste | eine Taste, auf Wunsch mit Strg, Shift, Alt, AltGr oder Win |
-| Medien | Lautstärke, Wiedergabe und Ähnliches |
-| Makro | spielt ein gespeichertes Makro ab: feste Anzahl, solange gedrückt oder bis zum nächsten Druck |
-| Programm | siehe [Programmtasten](#programmtasten) |
-| Knopf-Menü | öffnet das [Knopf-Menü](#knopf-menü) |
-| Werksbelegung | stellt die ursprüngliche Funktion wieder her |
-| Deaktivieren | die Taste tut nichts mehr |
+| Key | a key, optionally with Ctrl, Shift, Alt, AltGr or Win |
+| Media | volume, playback and similar |
+| Macro | plays a stored macro: a fixed number of times, while held, or until pressed again |
+| Program | see [Program keys](#program-keys) |
+| Knob menu | opens the [knob menu](#knob-menu) |
+| Factory default | restores the original function |
+| Disable | the key no longer does anything |
 
-### Makros
+### Macros
 
-Mit **Neu** ein Makro anlegen, **Aufnehmen** klicken, tippen, Aufnahme beenden. Pausen lassen sich wie getippt oder mit
-festem Wert übernehmen und danach einzeln oder alle zusammen ändern. Auf eine Taste kommt das Makro unter
-**Tastenbelegung → Makro**.
+Create a macro with **New**, click **Record**, type, then stop the recording. Delays can be kept as typed, set to a fixed
+value or left out, and changed afterwards one by one or all at once. Assign the macro to a key under
+**Key mapping → Macro**.
 
-Alle Makros teilen sich **512 Byte** in der Tastatur, die App zeigt die Belegung an. Ein Tastendruck braucht 8 Byte
-(drücken und loslassen je 4), dazu kommen je Makro 5 Byte und 2 Byte pro Zeichen des Namens. Kurze Namen sparen also Platz.
+All macros share **512 bytes** in the keyboard; the app shows how much is used. A key press takes 8 bytes (4 each for press
+and release), plus 5 bytes per macro and 2 bytes per character of its name. Short names save space.
 
-### Live-Effekte
+### Live effects
 
-![Seite „Live-Effekte“](docs/bilder/live-effekte.png)
+![“Live effects” page](docs/bilder/live-effekte.png)
 
-Diese Effekte berechnet der PC und schickt sie mit rund 30 Bildern pro Sekunde an die Tastatur:
+The PC calculates these effects and sends them to the keyboard at about 30 frames per second:
 
-| Effekt | Was er zeigt |
+| Effect | What it shows |
 |---|---|
-| Feuer | Flammen steigen von der Leertaste nach oben; Farben Feuer, Eis, Gift, Plasma |
-| Regenbogenwelle | wandernder Farbverlauf, auch umgekehrt oder diagonal |
-| Tipp-Reaktion | von jeder gedrückten Taste breiten sich leuchtende Ringe aus |
-| Musik | Frequenzspektrum von dem, was der PC gerade abspielt |
-| CPU-Last | Farbe je nach Prozessorlast, dazu ein Balken auf der Ziffernreihe |
+| Fire | flames rising from the space bar; colors Fire, Ice, Toxic, Plasma |
+| Rainbow wave | a moving color gradient, optionally reversed or diagonal |
+| Typing ripples | glowing rings spreading from every key you press |
+| Music | frequency spectrum of whatever the PC is playing |
+| CPU load | color depending on processor load, plus a bar on the number row |
 
-Sie laufen nur, solange RK98 Studio läuft, im Infobereich reicht. Danach kehrt die Tastatur nach etwa 5–6 Sekunden zu
-ihrem gespeicherten Effekt zurück. Mit **Mit der App starten** beginnt der gewählte Effekt automatisch.
+They only run while RK98 Studio is running; the system tray is enough. After that the keyboard returns to its stored effect
+within about 5–6 seconds. With **Start with the app** the selected effect starts automatically.
 
-### Knopf-Menü
+### Knob menu
 
-![Seite „Knopf-Menü“](docs/bilder/knopf-menue.png)
+![“Knob menu” page](docs/bilder/knopf-menue.png)
 
-Auf der Seite **Knopf-Menü** „Auf den Drehknopf legen“ klicken. Danach: drücken öffnet das Menü, drehen wählt aus,
-nochmal drücken bestätigt, Esc oder ein Klick daneben schließt es. Ist das Menü zu, regelt der Knopf wie gewohnt die
-Lautstärke. Zweimal drücken schaltet stumm wie ab Werk, weil „Stumm“ vorn steht.
+Click “Assign to the knob” on the **Knob menu** page. After that: press to open the menu, turn to select, press again to
+confirm, Esc or a click outside closes it. While the menu is closed, the knob controls the volume as usual. Pressing twice
+mutes, just like the factory setting, because “Mute” comes first.
 
-Einträge lassen sich hinzufügen, umbenennen, sortieren und entfernen. „Schließen“ steht immer automatisch am Ende.
+Entries can be added, renamed, reordered and removed. “Close” is always added at the end.
 
-So funktioniert es: Die Tastatur sendet beim Drücken **Strg+Alt+F11**, die App fängt genau dieses Kürzel ab
-(`RegisterHotKey`, kein Mitlesen aller Tasten). Lauter, Leiser, Pfeile, Enter und Esc gehören der App nur, solange das
-Menü offen ist. RK98 Studio muss dafür laufen, im Infobereich reicht. F13–F24 wären als Auslöser schöner, stehen
-aber nicht im Tastatur-Report der R98Pro (nur HID-Codes `00`–`67`).
+How it works: when pressed, the keyboard sends **Ctrl+Alt+F11**, and the app catches exactly this shortcut
+(`RegisterHotKey`, no listening to all keys). Volume up/down, arrow keys, Enter and Esc belong to the app only while the menu
+is open. RK98 Studio has to be running for this; the system tray is enough. F13–F24 would be nicer triggers, but the
+R98Pro's keyboard report does not include them (only HID codes `00`–`67`).
 
-### Programmtasten
+### Program keys
 
-Unter **Tastenbelegung** eine Taste anklicken, **Programm** wählen und im Programmwähler eine App aus dem Startmenü
-(auch Store-Apps und Steam-Spiele), eine Datei, einen Ordner oder eine Webseite aussuchen. Auf der Fn-Ebene behält
-die Taste ihre normale Funktion, dann startet z. B. erst Fn+F1 das Programm.
+Click a key under **Key mapping**, choose **Program** and pick an app from the Start menu (including Store apps and Steam
+games), a file, a folder or a website. On the Fn layer the key keeps its normal function; then only Fn+F1, for example,
+starts the program.
 
-Die Tastatur selbst kann keine Programme starten. Eine Programmtaste sendet deshalb **Strg+Alt+Shift+F1 … F12**
-(12 Plätze), und RK98 Studio startet das Programm, das in den App-Einstellungen für diesen Platz hinterlegt ist. Zwei
-Tasten mit demselben Programm teilen sich einen Platz. Die App muss dafür laufen, sonst startet beim Drücken nichts.
+The keyboard itself cannot start programs. A program key therefore sends **Ctrl+Alt+Shift+F1 … F12** (12 slots), and
+RK98 Studio starts the program set for that slot in the app settings. Two keys with the same program share a slot. The app
+has to be running, otherwise pressing the key starts nothing.
 
-### Sicherung und Zurücksetzen
+### Backup and reset
 
-Unter **Einstellungen**:
+Under **Settings**:
 
-- **Sicherung erstellen / einspielen** – alles, was in der Tastatur liegt, als Datei: Licht, Effektfarben, eigene
-  Farben, alle Ebenen der Tastenbelegung und Makros. Nicht enthalten sind die App-Einstellungen, also die Einträge des
-  Knopf-Menüs und die Programme hinter den Programmtasten.
-- **Tastenbelegung zurücksetzen** – Werksbelegung für Standard- und Fn-Ebene samt Drehknopf.
-- **Alle Makros löschen.**
-- **Autostart** und ob die App beim Schließen im Infobereich weiterläuft.
+- **Create / restore backup** – everything stored in the keyboard as a file: lighting, effect colors, custom colors, all
+  key mapping layers and macros. The app settings are not included, that is, the knob menu entries and the programs behind
+  the program keys.
+- **Reset key mapping** – factory default for the default and Fn layer including the knob.
+- **Delete all macros.**
+- **Autostart**, and whether the app keeps running in the system tray when closed.
 
-## Was wird wo gespeichert?
+## What is stored where?
 
-| Ort | Inhalt |
+| Place | Content |
 |---|---|
-| Flash-Speicher der Tastatur | Licht, Farben, Tastenbelegung, Makros |
-| `%APPDATA%\RK98Studio\settings.json` | Knopf-Menü, Programmtasten, Live-Effekte, Verhalten der App |
-| Registry, `HKCU\…\CurrentVersion\Run` | nur der Autostart-Eintrag, falls eingeschaltet |
+| Keyboard flash memory | lighting, colors, key mapping, macros |
+| `%APPDATA%\RK98Studio\settings.json` | knob menu, program keys, live effects, app behavior |
+| Registry, `HKCU\…\CurrentVersion\Run` | only the autostart entry, if enabled |
 
-**Datenschutz:** Die App liest Tastendrücke nur dann global mit, wenn es nötig ist: während einer Makro-Aufnahme, auf der
-Seite „Tastenbelegung“ (Taste durch Drücken auswählen) und solange die Tipp-Reaktion läuft. Sie blockiert dabei nichts.
+**Privacy:** The app only listens to key presses globally when it has to: while recording a macro, on the “Key mapping” page
+(selecting a key by pressing it) and while Typing ripples is running. It never blocks any keys while doing so.
 
-## Wie es funktioniert
+## How it works
 
 ```
  RK98Studio.App (WPF)            RK98Studio.Core                       R98Pro
 ┌──────────────────────┐    ┌──────────────────────────┐    USB   ┌───────────────┐
-│ Seiten, Infobereich  │───▶│ KeyboardService          │          │ Flash-Speicher│
-│ Knopf-Menü, Hotkeys  │    │  └ R98Keyboard/R98Packet │─────────▶│ Live-Bild     │
-│ Tastatur-Hook        │───▶│ LiveEngine (30 Bilder/s) │ Feature- │ (flüchtig)    │
-└──────────────────────┘    └──────────────────────────┘ Report 9 └───────────────┘
+│ Pages, system tray   │───▶│ KeyboardService          │          │ Flash memory  │
+│ Knob menu, hotkeys   │    │  └ R98Keyboard/R98Packet │─────────▶│ Live frame    │
+│ Keyboard hook        │───▶│ LiveEngine (30 frames/s) │ Feature  │ (volatile)    │
+└──────────────────────┘    └──────────────────────────┘ report 9 └───────────────┘
 ```
 
-- **Verbindung:** `KeyboardService` sucht alle 2 Sekunden nach der Tastatur, erkennt An- und Abstecken und pausiert,
-  solange die RK-Software (`DeviceDriver.exe`) läuft.
-- **Protokoll:** Die App tauscht mit der Tastatur 520 Byte große HID-Feature-Reports aus. Das erste Nutzbyte ist der
-  Befehl; mit gesetztem höchsten Bit (`0x80`) liest er, statt zu schreiben.
-- **Einstellungen ändern:** Der Block wird immer erst gelesen, gezielt geändert und zurückgeschrieben, weil nicht alle Bytes
-  entschlüsselt sind.
-- **Tasten und LEDs** haben denselben Index: `Spalte * 6 + Zeile`, 126 Plätze.
+- **Connection:** `KeyboardService` looks for the keyboard every 2 seconds, detects plugging and unplugging, and pauses while
+  the RK software (`DeviceDriver.exe`) is running.
+- **Protocol:** The app and the keyboard exchange 520-byte HID feature reports. The first payload byte is the command; with
+  its highest bit set (`0x80`) it reads instead of writes.
+- **Changing settings:** The block is always read first, changed selectively and written back, because not all of its bytes
+  have been decoded.
+- **Keys and LEDs** share the same index: `column * 6 + row`, 126 slots.
 
-| Befehl | Inhalt | Schreibt in den Flash |
+| Command | Content | Writes to flash |
 |---|---|---|
-| `0x03` | Tastenbelegung einer Ebene | ja |
-| `0x04` | Einstellungen (Effekt, Helligkeit, Tempo) | ja |
-| `0x05` | alle Makros | ja |
-| `0x06` | eigene Farben pro Taste | ja |
-| `0x08` | Live-Bild | nein |
-| `0x0A` | Farbe je Effekt | ja |
+| `0x03` | key mapping of one layer | yes |
+| `0x04` | settings (effect, brightness, speed) | yes |
+| `0x05` | all macros | yes |
+| `0x06` | custom colors per key | yes |
+| `0x08` | live frame | no |
+| `0x0A` | color per effect | yes |
 
-Alle Einzelheiten stehen in [docs/PROTOCOL.md](docs/PROTOCOL.md). Ausgangspunkt für das Licht war
+All details are in [docs/PROTOCOL.md](docs/PROTOCOL.md) (in German). The starting point for the lighting part was
 [jandre0815/rk-r98pro-tools](https://github.com/jandre0815/rk-r98pro-tools).
 
-## Projektaufbau
+## Project structure
 
 ```
-src/RK98Studio.Core/          Protokoll, Layout, Makro-Kodierung, Live-Effekte (ohne Oberfläche)
-src/RK98Studio.App/           WPF-Oberfläche, Infobereich, Tastatur-Hook
-tests/RK98Studio.Core.Tests/  prüft die Kodierung byte-genau gegen den Mitschnitt
-tools/HardwareCheck/          Schreibtest und Sichtprüfung per Kamera an der echten Tastatur
-tools/IconGen/                erzeugt das Programmsymbol
-docs/PROTOCOL.md              das entschlüsselte USB-Protokoll
-docs/research/                Mitschnitt der RK-Software (ohne fremde Geräte) und Analyse-Skripte (Python, Frida)
-docs/bilder/                  Bilder für diese README
-backup/                       Zustand der Tastatur vor den ersten Versuchen
-pruefung/                     Kamerabilder der Sichtprüfung
+src/RK98Studio.Core/          protocol, layout, macro encoding, live effects (no user interface)
+src/RK98Studio.App/           WPF user interface, system tray, keyboard hook
+tests/RK98Studio.Core.Tests/  checks the encoding byte by byte against the recording
+tools/HardwareCheck/          write test and visual check by camera on the real keyboard
+tools/IconGen/                generates the application icon
+docs/PROTOCOL.md              the decoded USB protocol (German)
+docs/research/                recording of the RK software (without other devices) and analysis scripts (Python, Frida)
+docs/bilder/                  images for this README
+backup/                       state of the keyboard before the first experiments
+pruefung/                     camera images of the visual check
 ```
 
-Verwendet werden C# mit .NET 10, WPF, [NAudio](https://github.com/naudio/NAudio) für den Musik-Effekt und xUnit für die
-Tests.
+It uses C# with .NET 10, WPF, [NAudio](https://github.com/naudio/NAudio) for the Music effect and xUnit for the tests. Code
+comments and the output of the tools are in German.
 
-## Entwicklung
+## Development
 
 ```powershell
 dotnet build RK98Studio.sln
 dotnet test RK98Studio.sln
 ```
 
-Die Tests brauchen keine Tastatur.
+The tests do not need a keyboard.
 
-### Prüfoptionen der App
+### Test options of the app
 
-- `RK98Studio.exe --render <Ordner>` speichert alle Seiten als PNG und beendet sich (zum Prüfen des Layouts).
-- `--offline` darf neben der laufenden App starten und lässt Tastatur und Einstellungen in Ruhe.
-- `--offline --render <Ordner> --menutest` bedient zusätzlich das Knopf-Menü und eine Programmtaste mit echten
-  Tastensignalen, fotografiert Programmwähler und Menü und schreibt das Ergebnis nach `menu.txt`. Als Menü-Auslöser nimmt
-  der Test Strg+Alt+F10, damit ein laufendes RK98 Studio nicht reagiert.
-- `--offline --render <Ordner> --colortest` prüft den Farbwähler, fotografiert ihn auf allen Seiten und schreibt das
-  Ergebnis nach `color.txt`.
+- `RK98Studio.exe --render <folder>` saves all pages as PNG and exits (for checking the layout).
+- `--offline` may start next to the running app and leaves the keyboard and settings alone.
+- `--offline --render <folder> --menutest` also operates the knob menu and a program key with real key signals, captures the
+  program picker and the menu, and writes the result to `menu.txt`. The test uses Ctrl+Alt+F10 as the menu trigger so that a
+  running RK98 Studio does not react.
+- `--offline --render <folder> --colortest` checks the color picker, captures it on all pages and writes the result to
+  `color.txt`.
 
-### Test an der echten Tastatur
+### Testing on the real keyboard
 
 ```powershell
 dotnet run --project tools\HardwareCheck -- backup
 ```
 
-Sichert zuerst alles in den angegebenen Ordner, ändert dann jeden Speicherbereich einmal, liest ihn zurück und stellt den
-alten Stand wieder her. Das kostet etwa 12 Schreibvorgänge im Flash. Die Varianten mit Kamera stehen am Anfang von
-`tools/HardwareCheck/Program.cs` und brauchen `ffmpeg`.
+First saves everything to the given folder, then changes each memory area once, reads it back and restores the previous
+state. This costs about 12 flash writes. The variants with a camera are described at the top of
+`tools/HardwareCheck/Program.cs` and need `ffmpeg`.
 
-### Programmsymbol neu erzeugen
+### Regenerating the application icon
 
-Danach die App neu bauen:
+Rebuild the app afterwards:
 
 ```powershell
-dotnet run --project tools\IconGen -- src\RK98Studio.App\Assets\RK98Studio.ico vorschau.png
+dotnet run --project tools\IconGen -- src\RK98Studio.App\Assets\RK98Studio.ico preview.png
 ```
 
-**Vorsicht beim Experimentieren:** Alle Schreibbefehle außer dem Live-Bild (`0x08`) landen im Flash-Speicher der
-Tastatur. Nie in einer Schleife oder für Animationen benutzen – dafür gibt es die Live-Effekte.
+**Careful when experimenting:** All write commands except the live frame (`0x08`) go to the keyboard's flash memory. Never
+use them in a loop or for animations – that is what the live effects are for.
 
-## Problemlösung
+## Troubleshooting
 
-| Problem | Lösung |
+| Problem | Solution |
 |---|---|
-| „Wartet – die RK-Software läuft“ | RK-Software über ihr Symbol im Infobereich beenden. Läuft sie mit Administratorrechten, kann RK98 Studio sie nicht selbst schließen. |
-| Tastatur wird nicht gefunden | USB-Kabel statt Funk oder Bluetooth benutzen |
-| Knopf-Menü oder Programmtaste reagiert nicht | RK98 Studio muss laufen, im Infobereich reicht. Sonst prüfen, ob ein anderes Programm dasselbe Tastenkürzel belegt. |
-| Live-Effekt hört auf | Beim Schließen des Fensters muss die App im Infobereich weiterlaufen (Einstellungen) |
-| Makros passen nicht in den Speicher | Namen kürzen oder Ereignisse entfernen, zusammen sind 512 Byte möglich |
-| Tastenbelegung verstellt | Einstellungen → „Tastenbelegung zurücksetzen“ oder eine Sicherung einspielen |
+| “Waiting – the RK software is running” | Close the RK software via its system tray icon. If it runs with administrator rights, RK98 Studio cannot close it. |
+| Keyboard is not found | Use the USB cable instead of 2.4 GHz or Bluetooth |
+| Knob menu or program key does not react | RK98 Studio has to be running; the system tray is enough. Otherwise check whether another program uses the same shortcut. |
+| Live effect stops | The app has to keep running in the system tray when you close the window (Settings) |
+| Macros do not fit into memory | Shorten names or remove steps; 512 bytes are available in total |
+| Key mapping messed up | Settings → “Reset key mapping”, or restore a backup |
 
-## Grenzen
+## Limitations
 
-- Einrichten geht nur per USB-Kabel; 2,4-GHz-Funk und Bluetooth sind nicht untersucht.
-- Nur das erste Tastaturprofil sowie Standard- und Fn-Ebene lassen sich bearbeiten.
-- Keine Maustasten in Makros.
-- Einige Bytes im Einstellungsblock sind noch unbekannt (vermutlich Entprellzeit, Ruhezustand, Profilwahl).
+- Configuration only works over the USB cable; 2.4 GHz and Bluetooth have not been examined.
+- Only the first keyboard profile and the default and Fn layers can be edited.
+- No mouse buttons in macros.
+- Some bytes of the settings block are still unknown (probably debounce time, sleep, profile selection).
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Lizenzen der mitgelieferten Bibliotheken stehen in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). Licenses of the included libraries are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

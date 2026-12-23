@@ -64,7 +64,7 @@ public partial class ProgramPickerWindow : Window
         }
         catch (Exception ex)
         {
-            Status.Text = "Die Programmliste konnte nicht gelesen werden (" + ex.Message + ").\nÜber „Datei …“ geht es trotzdem.";
+            Status.Text = "Could not read the list of programs (" + ex.Message + ").\nYou can still use “File …”.";
             return;
         }
         // Symbole der Reihe nach nachladen; die oberen Zeilen kommen zuerst
@@ -96,7 +96,7 @@ public partial class ProgramPickerWindow : Window
         if (List.SelectedItem != null) List.ScrollIntoView(List.SelectedItem);
         if (_all.Count > 0)
         {
-            Status.Text = "Nichts gefunden. Steht das Programm nicht im Startmenü, geht es über „Datei …“.";
+            Status.Text = "Nothing found. If the program is not in the Start menu, use “File …”.";
             Status.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
     }
@@ -135,8 +135,8 @@ public partial class ProgramPickerWindow : Window
         // DereferenceLinks aus: Verknuepfungen behalten ihre Startparameter
         var d = new OpenFileDialog
         {
-            Title = "Programm oder Datei auswählen",
-            Filter = "Programme und Verknüpfungen|*.exe;*.lnk;*.url;*.bat;*.cmd|Alle Dateien|*.*",
+            Title = "Choose a program or file",
+            Filter = "Programs and shortcuts|*.exe;*.lnk;*.url;*.bat;*.cmd|All files|*.*",
             DereferenceLinks = false,
         };
         if (d.ShowDialog(this) == true) Done(new MenuItemConfig(MenuItemKind.Open, d.FileName));
@@ -144,7 +144,7 @@ public partial class ProgramPickerWindow : Window
 
     private void OnFolder(object sender, RoutedEventArgs e)
     {
-        var d = new OpenFolderDialog { Title = "Ordner auswählen" };
+        var d = new OpenFolderDialog { Title = "Choose a folder" };
         if (d.ShowDialog(this) == true) Done(new MenuItemConfig(MenuItemKind.Open, d.FolderName));
     }
 
@@ -157,12 +157,12 @@ public partial class ProgramPickerWindow : Window
     public static string? AskWebsite(Window owner)
     {
         var box = new TextBox { Text = "https://", MinWidth = 380 };
-        var ok = new Button { Content = "Hinzufügen", IsDefault = true, Style = (Style)owner.FindResource("AccentButton"), Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Button { Content = "Abbrechen", IsCancel = true };
-        var hint = new TextBlock { Text = "Adresse der Webseite", Style = (Style)owner.FindResource("Hint"), Margin = new Thickness(0, 0, 0, 6) };
+        var ok = new Button { Content = "Add", IsDefault = true, Style = (Style)owner.FindResource("AccentButton"), Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true };
+        var hint = new TextBlock { Text = "Website address", Style = (Style)owner.FindResource("Hint"), Margin = new Thickness(0, 0, 0, 6) };
         var dlg = new Window
         {
-            Title = "Webseite",
+            Title = "Website",
             Owner = owner,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             SizeToContent = SizeToContent.WidthAndHeight,
@@ -186,7 +186,7 @@ public partial class ProgramPickerWindow : Window
             if (!text.Contains("://")) text = "https://" + text;
             if (!MenuItemConfig.IsWebAddress(text))
             {
-                hint.Text = "Das ist keine gültige Webadresse, z. B. https://www.beispiel.de";
+                hint.Text = "This is not a valid web address, e.g. https://www.example.com";
                 hint.Foreground = (Brush)owner.FindResource("WarnBrush");
                 return;
             }

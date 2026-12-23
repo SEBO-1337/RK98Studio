@@ -26,7 +26,7 @@ public sealed class MenuItemRow : INotifyPropertyChanged
     public string Label => Config.DisplayLabel;
     public string Detail => Config.Kind switch
     {
-        MenuItemKind.HardwareEffects or MenuItemKind.LiveEffects => "Untermenü",
+        MenuItemKind.HardwareEffects or MenuItemKind.LiveEffects => "Submenu",
         MenuItemKind.Open when MenuItemConfig.IsAppsFolder(Config.Arg) => "",
         MenuItemKind.Open => Config.Arg,
         _ => Config.DisplayLabel == Config.DefaultLabel ? "" : Config.DefaultLabel,
@@ -80,17 +80,17 @@ public partial class KnobMenuPage : UserControl, IPage
         var online = App.Keyboard.IsConnected;
         var known = c.Knob != null;
         AssignBtn.IsEnabled = online && known && !_busy;
-        AssignBtn.Content = c.IsOnKnob ? "Vom Drehknopf nehmen" : "Auf den Drehknopf legen";
-        StateTitle.Text = !known ? "Tastatur nicht verbunden"
-            : c.IsOnKnob ? "Das Menü liegt auf dem Drehknopf"
-            : "Drücken macht gerade: " + c.Knob!.Value.Press.Describe();
+        AssignBtn.Content = c.IsOnKnob ? "Remove from the knob" : "Assign to the knob";
+        StateTitle.Text = !known ? "Keyboard not connected"
+            : c.IsOnKnob ? "The menu is assigned to the knob"
+            : "Pressing currently does: " + c.Knob!.Value.Press.Describe();
         StateHint.Text = !known
-            ? "Zum Einrichten die R98Pro per USB-Kabel anschließen. Die Einträge kannst du schon festlegen."
+            ? "Connect the R98Pro with its USB cable to set this up. You can already edit the entries."
             : c.IsOnKnob
-                ? "Das Menü kommt von RK98 Studio: Die App muss laufen, im Infobereich reicht. Am einfachsten unter Einstellungen „Mit Windows starten“ einschalten."
-                : "Das wird in der Tastatur gespeichert. Eine andere Taste geht auch: unter Tastenbelegung „Knopf-Menü“ wählen.";
-        var warn = c.TriggerBlocked ? "Ein anderes Programm belegt Strg+Alt+F11, deshalb kann das Menü nicht aufgehen."
-            : !c.RotationWorks ? "Drehen ist nicht auf Lauter/Leiser gelegt. Im Menü auswählen geht dann nur mit Pfeiltasten oder Maus."
+                ? "The menu comes from RK98 Studio: the app has to be running, the system tray is enough. The easiest way is to turn on “Start with Windows” under Settings."
+                : "This is stored in the keyboard. Another key works too: choose “Knob menu” under Key mapping.";
+        var warn = c.TriggerBlocked ? "Another program is using Ctrl+Alt+F11, so the menu cannot open."
+            : !c.RotationWorks ? "Turning is not mapped to volume up/down. You can then only select menu entries with the arrow keys or the mouse."
             : "";
         StateWarn.Text = warn;
         StateWarn.Visibility = warn.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -104,7 +104,7 @@ public partial class KnobMenuPage : UserControl, IPage
         try
         {
             await Main.RunDevice(() => remove ? App.KnobMenu.RemoveFromKnobAsync() : App.KnobMenu.PutOnKnobAsync(),
-                remove ? "Der Drehknopf hat wieder seine vorherige Funktion." : "Fertig – drück jetzt einmal auf den Drehknopf.");
+                remove ? "The knob has its previous function again." : "Done – now press the knob once.");
         }
         finally
         {
@@ -126,7 +126,7 @@ public partial class KnobMenuPage : UserControl, IPage
         ItemList.SelectedIndex = Math.Min(select, _items.Count - 1);
         var room = _items.Count < MaxItems;
         AddBtn.IsEnabled = AddProgramBtn.IsEnabled = room;
-        AddProgramBtn.Content = room ? "Programm hinzufügen …" : $"Höchstens {MaxItems} Einträge";
+        AddProgramBtn.Content = room ? "Add program …" : $"At most {MaxItems} entries";
     }
 
     private void Save(int select)
@@ -182,8 +182,8 @@ public partial class KnobMenuPage : UserControl, IPage
 
     private void OnDefaults(object sender, RoutedEventArgs e)
     {
-        var r = MessageBox.Show(Main, "Alle Einträge durch die Vorgabe ersetzen? Eigene Programme und Namen gehen dabei verloren.",
-            "Knopf-Menü", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var r = MessageBox.Show(Main, "Replace all entries with the defaults? Your own programs and names will be lost.",
+            "Knob menu", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         _items.Clear();
         _items.AddRange(KnobMenu.DefaultItems());
@@ -220,14 +220,14 @@ public partial class KnobMenuPage : UserControl, IPage
         {
             var g = new MenuItem { Header = header };
             foreach (var i in items) g.Items.Add(Entry(i.Kind is MenuItemKind.HardwareEffects or MenuItemKind.LiveEffects
-                ? i.DefaultLabel + " (Untermenü mit allen)" : i.DefaultLabel, () => Add(i)));
+                ? i.DefaultLabel + " (submenu with all)" : i.DefaultLabel, () => Add(i)));
             return g;
         }
 
-        menu.Items.Add(Group("Medien", Enum.GetValues<MediaCommand>().Select(MenuItemConfig.Media)));
-        menu.Items.Add(Group("Lichteffekt", HardwareEffects.All
+        menu.Items.Add(Group("Media", Enum.GetValues<MediaCommand>().Select(MenuItemConfig.Media)));
+        menu.Items.Add(Group("Lighting effect", HardwareEffects.All
             .Select(x => new MenuItemConfig(MenuItemKind.HardwareEffect, x.Id.ToString())).Prepend(new(MenuItemKind.HardwareEffects))));
-        menu.Items.Add(Group("Live-Effekt", App.LiveCtl.Effects
+        menu.Items.Add(Group("Live effect", App.LiveCtl.Effects
             .Select(x => new MenuItemConfig(MenuItemKind.LiveEffect, x.Name)).Prepend(new(MenuItemKind.LiveEffects))
             .Append(new(MenuItemKind.LiveEffect))));
         menu.Items.Add(Group("Windows", Enum.GetValues<SystemCommand>().Select(MenuItemConfig.System)));

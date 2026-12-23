@@ -90,7 +90,7 @@ public static class MenuActions
     private static void Open(string target)
     {
         if (!MenuItemConfig.IsAppsFolder(target) && !MenuItemConfig.IsWebAddress(target) && !File.Exists(target) && !Directory.Exists(target))
-            throw new FileNotFoundException($"„{target}“ gibt es nicht mehr.");
+            throw new FileNotFoundException($"“{target}” no longer exists.");
         Shell(target);
     }
 

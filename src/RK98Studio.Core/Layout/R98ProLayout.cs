@@ -30,16 +30,16 @@ public static class R98ProLayout
     /// <summary>Drehknopf-Aktionen (keine eigene Taste im Bild).</summary>
     public static readonly IReadOnlyList<KeyDef> Knob =
     [
-        new(KnobPress, "Knopf drücken", 0, 0, 0, 0),
-        new(KnobLeft, "Knopf links drehen", 0, 0, 0, 0),
-        new(KnobRight, "Knopf rechts drehen", 0, 0, 0, 0),
+        new(KnobPress, "Press knob", 0, 0, 0, 0),
+        new(KnobLeft, "Turn knob left", 0, 0, 0, 0),
+        new(KnobRight, "Turn knob right", 0, 0, 0, 0),
     ];
 
     private static readonly Dictionary<int, KeyDef> ByIndex = Keys.Concat(Knob).ToDictionary(k => k.Index);
 
     public static KeyDef? Get(int index) => ByIndex.GetValueOrDefault(index);
 
-    public static string LabelOf(int index) => Get(index)?.Label ?? $"Platz {index}";
+    public static string LabelOf(int index) => Get(index)?.Label ?? $"Slot {index}";
 
     public static double Width => Keys.Max(k => k.X + k.W) + 20;
     public static double Height => Keys.Max(k => k.Y + k.H) + 20;
@@ -122,11 +122,11 @@ public static class R98ProLayout
         K(60, "F10", 492, 27, 520, 57);
         K(66, "F11", 535, 28, 563, 58);
         K(72, "F12", 578, 28, 606, 58);
-        K(78, "Entf", 631, 27, 659, 57);
-        K(90, "Druck", 693, 27, 721, 57);
-        K(96, "Bild↑", 735, 27, 763, 57);
-        K(102, "Bild↓", 778, 27, 806, 57);
-        K(108, "Ende", 821, 27, 849, 57);
+        K(78, "Del", 631, 27, 659, 57);
+        K(90, "PrtSc", 693, 27, 721, 57);
+        K(96, "PgUp", 735, 27, 763, 57);
+        K(102, "PgDn", 778, 27, 806, 57);
+        K(108, "End", 821, 27, 849, 57);
 
         K(1, "^", 29, 83, 57, 113);
         K(7, "1", 72, 84, 100, 114);
@@ -166,7 +166,7 @@ public static class R98ProLayout
         K(104, "9", 779, 127, 807, 157);
         K(110, "+", 822, 127, 850, 200);
 
-        K(3, "Feststell", 29, 169, 89, 199);
+        K(3, "Caps", 29, 169, 89, 199);
         K(9, "A", 105, 170, 133, 200);
         K(15, "S", 147, 170, 175, 200);
         K(21, "D", 191, 170, 219, 200);
@@ -202,10 +202,10 @@ public static class R98ProLayout
         K(106, "3", 779, 213, 807, 243);
         K(112, "Enter", 822, 213, 850, 288);
 
-        K(5, "Strg", 29, 255, 67, 285);
+        K(5, "Ctrl", 29, 255, 67, 285);
         K(11, "Win", 84, 256, 122, 286);
         K(17, "Alt", 137, 256, 175, 286);
-        K(35, "Leertaste", 191, 256, 445, 286);
+        K(35, "Space", 191, 256, 445, 286);
         K(53, "AltGr", 461, 255, 499, 285);
         K(59, "Fn", 514, 255, 552, 285);
         K(83, "←", 589, 256, 617, 286);

@@ -24,7 +24,7 @@ public sealed class AudioSpectrumEffect : ILiveEffect
     private double _agc = 0.02;
     private WasapiLoopbackCapture? _capture;
 
-    public string Name => "Musik";
+    public string Name => "Music";
     /// <summary>Verstaerkung 0.2..3.</summary>
     public double Sensitivity { get; set; } = 1.0;
     public SpectrumColors Colors { get; set; } = SpectrumColors.Level;
@@ -42,7 +42,7 @@ public sealed class AudioSpectrumEffect : ILiveEffect
         }
         catch (Exception ex)
         {
-            Error = "Audio-Aufnahme nicht möglich: " + ex.Message;
+            Error = "Audio capture not possible: " + ex.Message;
             _capture = null;
         }
     }

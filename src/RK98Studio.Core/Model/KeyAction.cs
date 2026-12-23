@@ -87,12 +87,12 @@ public readonly record struct KeyAction(byte Type, byte A, byte B, byte C)
     public string ShortLabel(Func<int, string?>? macroName = null) => Kind switch
     {
         _ when IsNone => "–",
-        _ when this == OpenKnobMenu => "☰ Menü",
+        _ when this == OpenKnobMenu => "☰ Menu",
         KeyActionType.Keyboard when C == 0 => ModifierText(Modifiers, true),
         KeyActionType.Keyboard when A == 0 => HidKeys.LabelOf(C),
         KeyActionType.Keyboard => ModifierText(Modifiers, true) + "+" + HidKeys.LabelOf(C),
         KeyActionType.Consumer => ConsumerKeys.LabelOf(ConsumerUsage),
-        KeyActionType.Macro => "⏵ " + (macroName?.Invoke(MacroIndex) ?? $"Makro {MacroIndex + 1}"),
+        KeyActionType.Macro => "⏵ " + (macroName?.Invoke(MacroIndex) ?? $"Macro {MacroIndex + 1}"),
         KeyActionType.Fn => "Fn",
         _ => "★",
     };
@@ -100,42 +100,42 @@ public readonly record struct KeyAction(byte Type, byte A, byte B, byte C)
     /// <summary>Ausfuehrliche Beschreibung fuer das Detailfeld.</summary>
     public string Describe(Func<int, string?>? macroName = null) => Kind switch
     {
-        _ when IsNone => "Keine Funktion",
-        _ when this == OpenKnobMenu => "Knopf-Menü von RK98 Studio (Strg+Alt+F11)",
+        _ when IsNone => "No function",
+        _ when this == OpenKnobMenu => "RK98 Studio knob menu (Ctrl+Alt+F11)",
         KeyActionType.Keyboard when C == 0 => "Modifier: " + ModifierText(Modifiers, false),
-        KeyActionType.Keyboard when A == 0 => "Taste: " + HidKeys.LabelOf(C),
-        KeyActionType.Keyboard => "Tastenkombination: " + ModifierText(Modifiers, false) + " + " + HidKeys.LabelOf(C),
-        KeyActionType.Consumer => "Medien: " + ConsumerKeys.LabelOf(ConsumerUsage),
-        KeyActionType.Macro => "Makro „" + (macroName?.Invoke(MacroIndex) ?? $"Nr. {MacroIndex + 1}") + "“, " + MacroModeText(),
-        KeyActionType.Fn => "Fn-Taste (schaltet auf die Fn-Ebene)",
+        KeyActionType.Keyboard when A == 0 => "Key: " + HidKeys.LabelOf(C),
+        KeyActionType.Keyboard => "Key combination: " + ModifierText(Modifiers, false) + " + " + HidKeys.LabelOf(C),
+        KeyActionType.Consumer => "Media: " + ConsumerKeys.LabelOf(ConsumerUsage),
+        KeyActionType.Macro => "Macro “" + (macroName?.Invoke(MacroIndex) ?? $"no. {MacroIndex + 1}") + "”, " + MacroModeText(),
+        KeyActionType.Fn => "Fn key (switches to the Fn layer)",
         KeyActionType.Special => SpecialText(),
         KeyActionType.Device => DeviceText(),
-        _ => $"Unbekannte Funktion {Value:X8}",
+        _ => $"Unknown function {Value:X8}",
     };
 
     private string MacroModeText() => MacroMode switch
     {
-        MacroRepeatMode.Count => MacroCount == 1 ? "einmal" : $"{MacroCount}× abspielen",
-        MacroRepeatMode.WhileHeld => "wiederholen solange gedrückt",
-        MacroRepeatMode.UntilPressedAgain => "wiederholen bis zum nächsten Druck",
-        _ => $"Modus {A:X2}",
+        MacroRepeatMode.Count => MacroCount == 1 ? "once" : $"play {MacroCount}×",
+        MacroRepeatMode.WhileHeld => "repeat while held",
+        MacroRepeatMode.UntilPressedAgain => "repeat until pressed again",
+        _ => $"mode {A:X2}",
     };
 
     // Bekannte Werksfunktionen der Fn-Ebene. Unbekannte bleiben mit ihrem Rohwert sichtbar.
     private string SpecialText() => Value switch
     {
-        0x07000001 => "Werksfunktion: Windows-Taste sperren",
-        _ => $"Werksfunktion (07 {A:X2} {B:X2} {C:X2})",
+        0x07000001 => "Factory function: lock Windows key",
+        _ => $"Factory function (07 {A:X2} {B:X2} {C:X2})",
     };
 
     private string DeviceText() => Value switch
     {
-        0x08030100 => "Licht: Helligkeit +",
-        0x08030200 => "Licht: Helligkeit −",
-        0x08040100 => "Licht: Tempo +",
-        0x08040200 => "Licht: Tempo −",
-        0x08091300 or 0x08091000 or 0x08091100 => $"Gerätefunktion (Funkkanal?) 08 {A:X2} {B:X2} {C:X2}",
-        _ => $"Gerätefunktion (08 {A:X2} {B:X2} {C:X2})",
+        0x08030100 => "Lighting: brightness +",
+        0x08030200 => "Lighting: brightness −",
+        0x08040100 => "Lighting: speed +",
+        0x08040200 => "Lighting: speed −",
+        0x08091300 or 0x08091000 or 0x08091100 => $"Device function (wireless channel?) 08 {A:X2} {B:X2} {C:X2}",
+        _ => $"Device function (08 {A:X2} {B:X2} {C:X2})",
     };
 
     public static string ModifierText(KeyModifiers m, bool compact)
@@ -147,14 +147,14 @@ public readonly record struct KeyAction(byte Type, byte A, byte B, byte C)
             if (sb.Length > 0) sb.Append('+');
             sb.Append(compact ? shortName : longName);
         }
-        Add(KeyModifiers.LeftCtrl, "Strg", "Strg");
-        Add(KeyModifiers.RightCtrl, "Strg rechts", "Strg");
+        Add(KeyModifiers.LeftCtrl, "Ctrl", "Ctrl");
+        Add(KeyModifiers.RightCtrl, "Right Ctrl", "Ctrl");
         Add(KeyModifiers.LeftShift, "Shift", "⇧");
-        Add(KeyModifiers.RightShift, "Shift rechts", "⇧");
+        Add(KeyModifiers.RightShift, "Right Shift", "⇧");
         Add(KeyModifiers.LeftAlt, "Alt", "Alt");
         Add(KeyModifiers.AltGr, "AltGr", "AltGr");
         Add(KeyModifiers.LeftWin, "Win", "Win");
-        Add(KeyModifiers.RightWin, "Win rechts", "Win");
+        Add(KeyModifiers.RightWin, "Right Win", "Win");
         return sb.Length == 0 ? "–" : sb.ToString();
     }
 

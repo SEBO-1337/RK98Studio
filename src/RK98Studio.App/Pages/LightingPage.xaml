@@ -10,16 +10,16 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Beleuchtung" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Lighting" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Eingebaute Effekte der Tastatur. Änderungen werden direkt in der Tastatur gespeichert und laufen auch ohne diese App." />
+                       Text="Built-in effects of the keyboard. Changes are stored directly in the keyboard and work without this app." />
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,14" Padding="18,14">
             <Grid>
                 <c:KeyboardView x:Name="Kb" />
                 <TextBlock x:Name="PreviewHint" VerticalAlignment="Bottom" HorizontalAlignment="Right" FontSize="11"
-                           Foreground="{StaticResource SubtleTextBrush}" Text="Vereinfachte Vorschau" Margin="0,0,6,0" />
+                           Foreground="{StaticResource SubtleTextBrush}" Text="Simplified preview" Margin="0,0,6,0" />
             </Grid>
         </Border>
 
@@ -32,7 +32,7 @@
 
             <Border Style="{StaticResource Card}" Padding="8,12">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Effekt" Style="{StaticResource SectionTitle}" Margin="10,0,0,6" />
+                    <TextBlock DockPanel.Dock="Top" Text="Effect" Style="{StaticResource SectionTitle}" Margin="10,0,0,6" />
                     <ListBox x:Name="EffectList" Background="Transparent" BorderThickness="0"
                              ItemContainerStyle="{StaticResource EffectItem}" SelectionChanged="OnEffectSelected"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -64,7 +64,7 @@
                             <StackPanel>
                                 <StackPanel x:Name="BrightnessBox">
                                     <DockPanel>
-                                        <TextBlock Text="Helligkeit" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="Brightness" Style="{StaticResource SectionTitle}" />
                                         <TextBlock x:Name="BrightnessValue" HorizontalAlignment="Right" Foreground="{StaticResource SubtleTextBrush}" />
                                     </DockPanel>
                                     <Slider x:Name="Brightness" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -72,18 +72,18 @@
                                 </StackPanel>
                                 <StackPanel x:Name="SpeedBox">
                                     <DockPanel>
-                                        <TextBlock Text="Tempo" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="Speed" Style="{StaticResource SectionTitle}" />
                                         <TextBlock x:Name="SpeedValue" HorizontalAlignment="Right" Foreground="{StaticResource SubtleTextBrush}" />
                                     </DockPanel>
                                     <Slider x:Name="Speed" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
                                             TickPlacement="BottomRight" ValueChanged="OnSpeed" Margin="0,0,0,14" />
                                 </StackPanel>
                                 <CheckBox x:Name="ColorMix" Checked="OnColorMix" Unchecked="OnColorMix">
-                                    <TextBlock Text="Farbmix (bunte Farben statt einer festen Farbe)" TextWrapping="Wrap" />
+                                    <TextBlock Text="Color mix (many colors instead of a fixed one)" TextWrapping="Wrap" />
                                 </CheckBox>
                             </StackPanel>
                             <StackPanel x:Name="ColorBox" Grid.Column="1" Margin="24,0,0,0">
-                                <TextBlock Text="Farbe" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Color" Style="{StaticResource SectionTitle}" />
                                 <c:ColorPicker x:Name="EffectPicker" />
                             </StackPanel>
                         </Grid>
@@ -95,28 +95,28 @@
             <Border x:Name="PaintPanel" Grid.Column="2" Style="{StaticResource Card}" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
-                        <TextBlock Text="Eigene Farben pro Taste" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock Text="Custom colors per key" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,14"
-                                   Text="Farbe wählen, dann Tasten anklicken oder mit gedrückter Maus übermalen. Die Tastatur zeigt die Änderungen sofort als Vorschau; gespeichert wird erst mit „In Tastatur speichern“." />
+                                   Text="Pick a color, then click keys or paint over them with the mouse button held. The keyboard previews the changes immediately; they are only stored with “Save to keyboard”." />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3*" />
                                 <ColumnDefinition Width="2*" MinWidth="196" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Pinselfarbe" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Brush color" Style="{StaticResource SectionTitle}" />
                                 <c:ColorPicker x:Name="PaintPicker" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="24,27,0,0">
                                 <WrapPanel>
-                                    <Button Content="Alle Tasten füllen" Click="OnFillAll" Margin="0,0,8,8" />
-                                    <Button Content="Alle aus" Click="OnClearAll" Margin="0,0,8,8" />
-                                    <Button Content="Regenbogen" Click="OnRainbowFill" Margin="0,0,8,8" />
-                                    <Button Content="Gespeicherte laden" Click="OnReloadCustom" Margin="0,0,8,8" />
+                                    <Button Content="Fill all keys" Click="OnFillAll" Margin="0,0,8,8" />
+                                    <Button Content="All off" Click="OnClearAll" Margin="0,0,8,8" />
+                                    <Button Content="Rainbow" Click="OnRainbowFill" Margin="0,0,8,8" />
+                                    <Button Content="Load saved" Click="OnReloadCustom" Margin="0,0,8,8" />
                                 </WrapPanel>
-                                <Button x:Name="SaveCustom" Content="In Tastatur speichern" Style="{StaticResource AccentButton}"
+                                <Button x:Name="SaveCustom" Content="Save to keyboard" Style="{StaticResource AccentButton}"
                                         Click="OnSaveCustom" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                                <TextBlock x:Name="UnsavedHint" Text="Ungespeicherte Änderungen" Margin="0,8,0,0" TextWrapping="Wrap"
+                                <TextBlock x:Name="UnsavedHint" Text="Unsaved changes" Margin="0,8,0,0" TextWrapping="Wrap"
                                            Foreground="{StaticResource WarnBrush}" Visibility="Collapsed" />
                             </StackPanel>
                         </Grid>

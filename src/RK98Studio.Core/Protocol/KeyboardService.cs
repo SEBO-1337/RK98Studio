@@ -20,7 +20,7 @@ public sealed class KeyboardService : IDisposable
     {
         Live = new LiveEngine(frame =>
         {
-            var kb = _kb ?? throw new KeyboardNotFoundException("nicht verbunden");
+            var kb = _kb ?? throw new KeyboardNotFoundException("not connected");
             kb.WriteLiveFrame(frame);
         });
         _poll = new Timer(_ => Poll(), null, connect ? TimeSpan.Zero : Timeout.InfiniteTimeSpan,
@@ -30,7 +30,7 @@ public sealed class KeyboardService : IDisposable
     public LiveEngine Live { get; }
 
     public bool IsConnected => _kb != null;
-    public string Status { get; private set; } = "Suche Tastatur …";
+    public string Status { get; private set; } = "Searching for keyboard …";
 
     /// <summary>Wird bei Verbindungsaenderung ausgeloest (auf einem Hintergrund-Thread).</summary>
     public event Action? ConnectionChanged;
@@ -66,17 +66,17 @@ public sealed class KeyboardService : IDisposable
                     p.WaitForExit(3000);
                 }
             }
-            message = "RK-Software beendet.";
+            message = "RK software closed.";
             return true;
         }
         catch (Win32Exception)
         {
-            message = "Die RK-Software läuft mit Administratorrechten. Bitte über ihr Tray-Symbol beenden.";
+            message = "The RK software is running with administrator rights. Please close it via its system tray icon.";
             return false;
         }
         catch (Exception ex)
         {
-            message = "RK-Software konnte nicht beendet werden: " + ex.Message;
+            message = "Could not close the RK software: " + ex.Message;
             return false;
         }
     }
@@ -90,7 +90,7 @@ public sealed class KeyboardService : IDisposable
             // Beide Programme nutzen denselben Kanal: Anfragen und Antworten wuerden sich vermischen.
             if (IsRkSoftwareRunning())
             {
-                const string waiting = "Wartet – die RK-Software läuft";
+                const string waiting = "Waiting – the RK software is running";
                 if (_kb != null) changed = DropConnection(waiting);
                 else if (Status != waiting)
                 {
@@ -100,7 +100,7 @@ public sealed class KeyboardService : IDisposable
             }
             else if (_kb != null)
             {
-                if (R98Keyboard.FindPath() == null) changed = DropConnection("Tastatur getrennt");
+                if (R98Keyboard.FindPath() == null) changed = DropConnection("Keyboard disconnected");
             }
             else
             {
@@ -110,7 +110,7 @@ public sealed class KeyboardService : IDisposable
                     kb = R98Keyboard.Open();
                     kb.Handshake();
                     _kb = kb;
-                    Status = "Verbunden";
+                    Status = "Connected";
                     changed = connectedNow = true;
                 }
                 catch (KeyboardNotFoundException ex)
@@ -122,7 +122,7 @@ public sealed class KeyboardService : IDisposable
                 {
                     kb?.Dispose();
                     changed = true;
-                    Status = "Verbindung fehlgeschlagen: " + ex.Message;
+                    Status = "Connection failed: " + ex.Message;
                 }
             }
         }
@@ -141,7 +141,7 @@ public sealed class KeyboardService : IDisposable
     /// <summary>Fuehrt einen Geraetebefehl im Hintergrund aus. Verbindungsfehler trennen sauber.</summary>
     public Task<T> RunAsync<T>(Func<R98Keyboard, T> action) => Task.Run(() =>
     {
-        var kb = _kb ?? throw new KeyboardNotFoundException("Die Tastatur ist nicht verbunden.");
+        var kb = _kb ?? throw new KeyboardNotFoundException("The keyboard is not connected.");
         try
         {
             return action(kb);
@@ -149,7 +149,7 @@ public sealed class KeyboardService : IDisposable
         catch (Exception ex) when (ex is Win32Exception or IOException)
         {
             bool changed;
-            lock (_gate) changed = DropConnection("Verbindung verloren: " + ex.Message);
+            lock (_gate) changed = DropConnection("Connection lost: " + ex.Message);
             if (changed) ConnectionChanged?.Invoke();
             throw;
         }

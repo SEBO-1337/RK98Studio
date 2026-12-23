@@ -87,7 +87,7 @@ public partial class LightingPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            if (IsLoaded) Main.ShowToast("Beleuchtung konnte nicht gelesen werden: " + ex.Message, MainWindow.ToastKind.Error);
+            if (IsLoaded) Main.ShowToast("Could not read the lighting: " + ex.Message, MainWindow.ToastKind.Error);
         }
     }
 
@@ -111,7 +111,7 @@ public partial class LightingPage : UserControl, IPage
         PaintPanel.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
         Kb.PaintMode = custom;
         Kb.Cursor = custom ? Cursors.Pen : Cursors.Arrow;
-        PreviewHint.Text = custom ? "Klicken oder ziehen zum Malen" : "Vereinfachte Vorschau";
+        PreviewHint.Text = custom ? "Click or drag to paint" : "Simplified preview";
 
         if (custom)
         {
@@ -124,9 +124,9 @@ public partial class LightingPage : UserControl, IPage
         _loading = true;
         EffectTitle.Text = fx.Name;
         EffectNote.Text = fx.Id == HardwareEffects.OffId
-            ? "Die Beleuchtung ist ausgeschaltet."
-            : $"In der RK-Software: {fx.RkName}." + (App.LiveCtl.Current != null && !App.LiveCtl.IsPreviewing
-                ? $" Gerade läuft der Live-Effekt „{App.LiveCtl.Current.Name}“ und überdeckt diesen Effekt."
+            ? "The lighting is turned off."
+            : $"In the RK software: {fx.RkName}." + (App.LiveCtl.Current != null && !App.LiveCtl.IsPreviewing
+                ? $" The live effect “{App.LiveCtl.Current.Name}” is running and covers this effect."
                 : "");
         BrightnessBox.Visibility = fx.HasBrightness ? Visibility.Visible : Visibility.Collapsed;
         SpeedBox.Visibility = fx.HasSpeed ? Visibility.Visible : Visibility.Collapsed;
@@ -145,8 +145,8 @@ public partial class LightingPage : UserControl, IPage
 
     private void UpdateValueLabels()
     {
-        BrightnessValue.Text = Brightness.Value == 0 ? "aus" : $"Stufe {Brightness.Value:0} von 4";
-        SpeedValue.Text = $"Stufe {Speed.Value:0} von 4";
+        BrightnessValue.Text = Brightness.Value == 0 ? "off" : $"Level {Brightness.Value:0} of 4";
+        SpeedValue.Text = $"Level {Speed.Value:0} of 4";
     }
 
     /// <summary>Grobe Vorschau des Hardware-Effekts in der Tastaturgrafik.</summary>
@@ -307,7 +307,7 @@ public partial class LightingPage : UserControl, IPage
                 kb.WriteSettings(s);
             }
             kb.WriteCustomColors(colors);
-        }), "Eigene Farben gespeichert.");
+        }), "Custom colors saved.");
         SaveCustom.IsEnabled = true;
         if (!ok) return;
         _savedCustom = colors;

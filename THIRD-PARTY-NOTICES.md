@@ -1,4 +1,4 @@
-# Lizenzen mitgelieferter Bibliotheken
+# Licenses of included libraries
 
 ## NAudio (NAudio.Core, NAudio.Wasapi 2.2.1)
 
@@ -26,7 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## .NET und Windows Desktop Runtime
+## .NET and Windows Desktop Runtime
 
-Das fertige Programm unter „Releases“ enthält die .NET-Laufzeit von Microsoft (<https://github.com/dotnet>). Deren
-Lizenz und weitere Hinweise liegen der ZIP-Datei als `dotnet-LICENSE.txt` und `dotnet-ThirdPartyNotices.txt` bei.
+The ready-to-run program under “Releases” contains Microsoft's .NET runtime (<https://github.com/dotnet>). Its license and
+further notices are included in the ZIP file as `dotnet-LICENSE.txt` and `dotnet-ThirdPartyNotices.txt`.

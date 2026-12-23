@@ -20,7 +20,7 @@ public static class InstalledApps
 
     private static List<InstalledApp> Read()
     {
-        var shellType = Type.GetTypeFromProgID("Shell.Application") ?? throw new InvalidOperationException("Shell nicht verfügbar.");
+        var shellType = Type.GetTypeFromProgID("Shell.Application") ?? throw new InvalidOperationException("Shell not available.");
         dynamic shell = Activator.CreateInstance(shellType)!;
         dynamic folder = shell.NameSpace("shell:AppsFolder");
         dynamic items = folder.Items();

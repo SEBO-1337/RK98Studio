@@ -10,9 +10,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Live-Effekte" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Live effects" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Effekte, die die App in Echtzeit berechnet: Dinge, die die Tastatur allein nicht kann. Sie laufen, solange RK98 Studio läuft (auch im Infobereich), und werden nicht gespeichert. Danach zeigt die Tastatur wieder ihren eigenen Effekt." />
+                       Text="Effects the app calculates in real time: things the keyboard cannot do on its own. They run as long as RK98 Studio is running (including in the system tray) and are not stored. Afterwards the keyboard returns to its own effect." />
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,14" Padding="18,14">
@@ -34,14 +34,14 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom">
                         <DockPanel Margin="0,12,0,0">
-                            <TextBlock Text="Helligkeit" Style="{StaticResource Hint}" />
+                            <TextBlock Text="Brightness" Style="{StaticResource Hint}" />
                             <TextBlock x:Name="BrightText" HorizontalAlignment="Right" Style="{StaticResource Hint}" />
                         </DockPanel>
                         <Slider x:Name="Bright" Minimum="0.05" Maximum="1" ValueChanged="OnBright" Margin="0,2,0,8" />
-                        <CheckBox x:Name="AutoStart" Content="Mit der App starten" ToolTip="Der gewählte Live-Effekt startet automatisch, sobald RK98 Studio läuft." Click="OnAutoStart" />
+                        <CheckBox x:Name="AutoStart" Content="Start with the app" ToolTip="The selected live effect starts automatically as soon as RK98 Studio is running." Click="OnAutoStart" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Effekt" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Effect" Style="{StaticResource SectionTitle}" />
                         <UniformGrid x:Name="EffectTiles" Columns="2" />
                         <Button x:Name="StartStop" Style="{StaticResource AccentButton}" Click="OnStartStop" Margin="0,8,0,0"
                                 HorizontalAlignment="Stretch" />

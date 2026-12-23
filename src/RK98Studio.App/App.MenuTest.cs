@@ -28,7 +28,7 @@ public partial class App
         const byte Ctrl = 0x11, Alt = 0x12, F11 = MenuTestTriggerKey, VolDown = 0xAE, VolUp = 0xAF, Mute = 0xAD, Esc = 0x1B;
         const uint Up = 2;
         var log = new List<string>();
-        void Check(string what, bool ok, string detail = "") => log.Add($"{(ok ? "OK    " : "FEHLER")} {what}{(detail.Length > 0 ? " – " + detail : "")}");
+        void Check(string what, bool ok, string detail = "") => log.Add($"{(ok ? "OK    " : "FAILED")} {what}{(detail.Length > 0 ? " – " + detail : "")}");
 
         async Task Tap(byte vk, int times = 1)
         {
@@ -53,54 +53,54 @@ public partial class App
             await Task.Delay(250);
         }
 
-        string At() => KnobMenu.Navigator is { } n ? $"Ebene {n.Depth}, {n.Items[n.Selected].Label}" : "zu";
+        string At() => KnobMenu.Navigator is { } n ? $"Level {n.Depth}, {n.Items[n.Selected].Label}" : "closed";
         void Shot(string name) => SnapMenu(Path.Combine(dir, name));
 
         // Nur echte Tasten schicken, wenn sie bei uns ankommen – sonst landen sie in anderen Programmen
         if (KnobMenu.TriggerBlocked)
         {
-            Check("Test-Kürzel Strg+Alt+F10 frei", false, "von einem anderen Programm belegt, Test abgebrochen");
+            Check("test shortcut Ctrl+Alt+F10 is free", false, "used by another program, test aborted");
             await File.WriteAllLinesAsync(Path.Combine(dir, "menu.txt"), log);
             return;
         }
         var focus = GetForegroundWindow();
         await Task.Delay(300);
         await Knob();
-        Check("Knopf drücken öffnet das Menü", KnobMenu.IsOpen, At());
+        Check("pressing the knob opens the menu", KnobMenu.IsOpen, At());
         if (!KnobMenu.IsOpen)
         {
             await File.WriteAllLinesAsync(Path.Combine(dir, "menu.txt"), log);
             return;
         }
-        Check("aktives Programm behält den Fokus", GetForegroundWindow() == focus);
+        Check("the active program keeps the focus", GetForegroundWindow() == focus);
         Shot("menu-root.png");
         await Tap(VolUp, 4);
-        Check("4× nach rechts drehen", At() == "Ebene 0, Lichteffekt", At());
+        Check("turn right 4×", At() == "Level 0, Lighting effect", At());
         await Knob();
-        Check("Drücken öffnet das Untermenü", At() == "Ebene 1, Dauerlicht", At());
+        Check("pressing opens the submenu", At() == "Level 1, Static", At());
         Shot("menu-licht.png");
         await Tap(VolDown);
-        Check("nach links drehen", At() == "Ebene 1, Zurück", At());
+        Check("turn left", At() == "Level 1, Back", At());
         await Knob();
-        Check("„Zurück“ drücken", At() == "Ebene 0, Lichteffekt", At());
+        Check("press “Back”", At() == "Level 0, Lighting effect", At());
         await Tap(VolUp);
         await Knob();
-        Check("Live-Effekte: „Aus“ ist vorgewählt", At() == "Ebene 1, Aus", At());
+        Check("live effects: “Off” is preselected", At() == "Level 1, Off", At());
         Shot("menu-live.png");
         await Tap(Esc);
-        Check("Esc geht eine Ebene zurück", At() == "Ebene 0, Live-Effekt", At());
+        Check("Esc goes back one level", At() == "Level 0, Live effect", At());
         await Tap(Esc);
-        Check("Esc schließt", !KnobMenu.IsOpen, At());
+        Check("Esc closes", !KnobMenu.IsOpen, At());
 
         await Knob();
         await Tap(VolDown);
-        Check("Links vom ersten Eintrag liegt „Schließen“", At() == "Ebene 0, Schließen", At());
+        Check("“Close” is left of the first entry", At() == "Level 0, Close", At());
         await Knob();
-        Check("„Schließen“ schließt", !KnobMenu.IsOpen, At());
+        Check("“Close” closes", !KnobMenu.IsOpen, At());
 
         // Lauter/Leiser muessen danach wieder frei sein (Registrieren gelingt nur dann)
         var free = _hotkeys!.Register(HotkeyService.Mods.None, VolUp, () => { });
-        Check("Lautstärke gehört nach dem Schließen wieder Windows", free != 0);
+        Check("volume belongs to Windows again after closing", free != 0);
         _hotkeys.Unregister(free);
 
         // „Stumm“ abfangen, damit der Test den Ton nicht wirklich ausschaltet
@@ -109,12 +109,12 @@ public partial class App
         await Knob();
         await Knob();
         await Task.Delay(300);
-        Check("zweimal drücken sendet genau einmal „Stumm“", muted == 1 && catcher != 0, $"{muted}×");
+        Check("pressing twice sends “Mute” exactly once", muted == 1 && catcher != 0, $"{muted}×");
         _hotkeys.Unregister(catcher);
 
         await Knob();
         await Task.Delay(8500);
-        Check("schließt sich nach 8 s ohne Eingabe", !KnobMenu.IsOpen, At());
+        Check("closes after 8 s without input", !KnobMenu.IsOpen, At());
 
         string? failed = null;
         KnobMenu.Failed += m => failed = m;
@@ -124,7 +124,7 @@ public partial class App
         KnobMenu.Open();
         KnobMenu.Press();
         await Task.Delay(300);
-        Check("fehlendes Programm wird gemeldet", failed != null, failed ?? "");
+        Check("a missing program is reported", failed != null, failed ?? "");
 
         await ProgramTest(dir, Check);
         await File.WriteAllLinesAsync(Path.Combine(dir, "menu.txt"), log);
@@ -138,22 +138,22 @@ public partial class App
 
         // Startmenue: zwei echte Apps fuer Bilder und Symbole
         var apps = await InstalledApps.LoadAsync();
-        check("Programme aus dem Startmenü gelesen", apps.Count > 10, $"{apps.Count} Stück");
-        check("keine Herstellerlinks in der Liste", !apps.Any(a => a.Target.Contains("://") && !a.Target.Contains("steam://")), "");
-        var sample = apps.Where(a => a.Name is "Editor" or "Rechner" or "Explorer" or "Spotify" or "Discord").Take(3).ToList();
+        check("programs read from the Start menu", apps.Count > 10, $"{apps.Count} programs");
+        check("no vendor links in the list", !apps.Any(a => a.Target.Contains("://") && !a.Target.Contains("steam://")), "");
+        var sample = apps.Where(a => a.Name is "Editor" or "Notepad" or "Rechner" or "Calculator" or "Explorer" or "Spotify" or "Discord").Take(3).ToList();
         if (sample.Count < 2) sample = apps.Take(3).ToList();
 
         // Programmtaste auf Platz 2 (Strg+Alt+Shift+F3); das Ziel gibt es nicht, also startet nichts, aber die Meldung kommt
         string? failed = null;
         ProgramKeys.Failed += m => failed = m;
-        Settings.ProgramKeys = new() { [2] = new MenuItemConfig(MenuItemKind.Open, @"C:\gibt\es\nicht\test.exe", "Testprogramm") };
+        Settings.ProgramKeys = new() { [2] = new MenuItemConfig(MenuItemKind.Open, @"C:\gibt\es\nicht\test.exe", "Test program") };
         var f1 = Enumerable.Range(0, R98ProLayout.SlotCount).First(i => R98ProLayout.LabelOf(i) == "F1");
         var layer = R98ProLayout.DefaultLayer();
         layer[f1] = LaunchKeys.Trigger(2);
         ProgramKeys.Update(layer, []);
         if (ProgramKeys.Blocked.Contains(2))
         {
-            check("Test-Kürzel Strg+Alt+Shift+F3 frei", false, "von einem anderen Programm belegt, Test abgebrochen");
+            check("test shortcut Ctrl+Alt+Shift+F3 is free", false, "used by another program, test aborted");
             return;
         }
         keybd_event(Ctrl, 0, 0, 0);
@@ -166,11 +166,11 @@ public partial class App
         keybd_event(Alt, 0, Up, 0);
         keybd_event(Ctrl, 0, Up, 0);
         await Task.Delay(600);
-        check("Programmtaste wird erkannt und ausgeführt", failed?.StartsWith("Testprogramm") == true, failed ?? "nichts passiert");
+        check("program key is recognized and executed", failed?.StartsWith("Test program") == true, failed ?? "nothing happened");
 
         ProgramKeys.Update(R98ProLayout.DefaultLayer(), []);
         var free = _hotkeys!.Register(HotkeyService.Mods.Ctrl | HotkeyService.Mods.Alt | HotkeyService.Mods.Shift, F3, () => { });
-        check("ohne Programmtaste in der Belegung ist das Kürzel wieder frei", free != 0, "");
+        check("without a program key in the mapping the shortcut is free again", free != 0, "");
         _hotkeys.Unregister(free);
 
         // Programmwaehler
@@ -195,7 +195,7 @@ public partial class App
             await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Snap(MainWin, Path.Combine(dir, "keymap-programm.png"));
         }
-        else check("Tastenbelegung geöffnet", false, "");
+        else check("key mapping opened", false, "");
 
         // Knopf-Menue mit Programmen
         Settings.KnobMenuItems = [.. sample.Select(a => new MenuItemConfig(MenuItemKind.Open, a.Target, a.Name)), .. RK98Studio.Core.Menu.KnobMenu.DefaultItems().Take(4)];

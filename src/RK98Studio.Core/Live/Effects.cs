@@ -20,7 +20,7 @@ internal static class Geo
 public sealed class StaticFrameEffect : ILiveEffect
 {
     private Rgb[] _colors = new Rgb[R98ProLayout.SlotCount];
-    public string Name => "Vorschau";
+    public string Name => "Preview";
 
     public void SetColors(IReadOnlyList<Rgb> colors)
     {
@@ -35,7 +35,7 @@ public sealed class StaticFrameEffect : ILiveEffect
 /// <summary>Regenbogen, der ueber die Tastatur laeuft.</summary>
 public sealed class RainbowWaveEffect : ILiveEffect
 {
-    public string Name => "Regenbogenwelle";
+    public string Name => "Rainbow wave";
     /// <summary>Umdrehungen pro Sekunde-Faktor (0.05..2).</summary>
     public double Speed { get; set; } = 0.35;
     /// <summary>Wie viele Regenbogen gleichzeitig auf die Tastatur passen.</summary>
@@ -62,7 +62,7 @@ public sealed class FireEffect : ILiveEffect
     private readonly Random _rng = new();
     private double _acc;
 
-    public string Name => "Feuer";
+    public string Name => "Fire";
     /// <summary>0..1 – wie hoch die Flammen schlagen.</summary>
     public double Intensity { get; set; } = 0.6;
     /// <summary>Simulationsschritte pro Sekunde.</summary>
@@ -134,7 +134,7 @@ public sealed class ReactiveEffect : ILiveEffect, IKeyReactiveEffect
     private double _now;
     private double _hue;
 
-    public string Name => "Tipp-Reaktion";
+    public string Name => "Typing ripples";
     public Rgb Background { get; set; } = new(0, 10, 25);
     public Rgb Color { get; set; } = new(0, 200, 255);
     public bool Rainbow { get; set; } = true;
@@ -196,7 +196,7 @@ public sealed class CpuLoadEffect : ILiveEffect
     private ulong _lastIdle, _lastTotal;
     private double _sampleAt = -1, _load, _shown;
 
-    public string Name => "CPU-Last";
+    public string Name => "CPU load";
 
     public void Render(double t, double dt, Rgb[] leds)
     {

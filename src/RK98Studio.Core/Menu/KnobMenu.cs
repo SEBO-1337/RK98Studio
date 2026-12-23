@@ -45,28 +45,28 @@ public sealed record MenuItemConfig(MenuItemKind Kind, string Arg = "", string? 
         MenuItemKind.Media => Enum.TryParse<MediaCommand>(Arg, out var m)
             ? m switch
             {
-                MediaCommand.Mute => "Stumm",
-                MediaCommand.PlayPause => "Wiedergabe/Pause",
-                MediaCommand.Next => "Nächster Titel",
-                MediaCommand.Previous => "Vorheriger Titel",
-                _ => "Wiedergabe stoppen",
+                MediaCommand.Mute => "Mute",
+                MediaCommand.PlayPause => "Play/Pause",
+                MediaCommand.Next => "Next track",
+                MediaCommand.Previous => "Previous track",
+                _ => "Stop playback",
             }
-            : "Medien",
-        MenuItemKind.HardwareEffects => "Lichteffekt",
-        MenuItemKind.LiveEffects => "Live-Effekt",
-        MenuItemKind.HardwareEffect => "Licht: " + (byte.TryParse(Arg, out var id) ? HardwareEffects.Get(id)?.Name ?? Arg : Arg),
-        MenuItemKind.LiveEffect => Arg.Length == 0 ? "Live-Effekt aus" : "Live: " + Arg,
+            : "Media",
+        MenuItemKind.HardwareEffects => "Lighting effect",
+        MenuItemKind.LiveEffects => "Live effect",
+        MenuItemKind.HardwareEffect => "Lighting: " + (byte.TryParse(Arg, out var id) ? HardwareEffects.Get(id)?.Name ?? Arg : Arg),
+        MenuItemKind.LiveEffect => Arg.Length == 0 ? "Live effect off" : "Live: " + Arg,
         MenuItemKind.Open => OpenLabel(Arg),
         MenuItemKind.System => Enum.TryParse<SystemCommand>(Arg, out var s)
             ? s switch
             {
                 SystemCommand.Screenshot => "Screenshot",
-                SystemCommand.TaskView => "Alle Fenster",
-                SystemCommand.Lock => "PC sperren",
-                _ => "RK98 Studio öffnen",
+                SystemCommand.TaskView => "All windows",
+                SystemCommand.Lock => "Lock PC",
+                _ => "Open RK98 Studio",
             }
             : "System",
-        _ => "Schließen",
+        _ => "Close",
     };
 
     /// <summary>Vorsilbe fuer Apps aus dem Startmenue (auch Store-Apps), gestartet ueber die Shell.</summary>
@@ -140,7 +140,7 @@ public static class KnobMenu
                 case MenuItemKind.LiveEffects:
                     nodes.Add(new MenuNode(i.DisplayLabel, i, live
                         .Select(n => new MenuNode(n, new MenuItemConfig(MenuItemKind.LiveEffect, n), Checked: n == activeLive))
-                        .Append(new MenuNode("Aus", new MenuItemConfig(MenuItemKind.LiveEffect), Checked: activeLive == null))
+                        .Append(new MenuNode("Off", new MenuItemConfig(MenuItemKind.LiveEffect), Checked: activeLive == null))
                         .ToList()));
                     break;
                 case MenuItemKind.Close:
@@ -150,7 +150,7 @@ public static class KnobMenu
                     break;
             }
         }
-        nodes.Add(new MenuNode("Schließen", new MenuItemConfig(MenuItemKind.Close)));
+        nodes.Add(new MenuNode("Close", new MenuItemConfig(MenuItemKind.Close)));
         return nodes;
     }
 }
@@ -164,7 +164,7 @@ public sealed class MenuNavigator
 
     public MenuNavigator(IReadOnlyList<MenuNode> root)
     {
-        if (root.Count == 0) throw new ArgumentException("Das Menü braucht mindestens einen Eintrag");
+        if (root.Count == 0) throw new ArgumentException("The menu needs at least one entry");
         Items = root;
     }
 
@@ -195,7 +195,7 @@ public sealed class MenuNavigator
         if (node.Children is not { } children) return node.Action;
 
         _parents.Push(new Level(Items, Selected));
-        Items = [new MenuNode("Zurück", node.Action) { IsBack = true }, .. children];
+        Items = [new MenuNode("Back", node.Action) { IsBack = true }, .. children];
         // beim aktiven Eintrag starten, sonst beim ersten nach „Zurueck“
         var active = Items.ToList().FindIndex(n => n.Checked);
         Selected = active >= 0 ? active : Math.Min(1, Items.Count - 1);
