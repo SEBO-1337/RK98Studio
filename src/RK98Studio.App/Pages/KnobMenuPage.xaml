@@ -1,0 +1,82 @@
+<UserControl x:Class="RK98Studio.App.Pages.KnobMenuPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,22,28,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Knopf-Menü" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Drehknopf drücken öffnet ein kleines Menü am Mauszeiger. Drehen wählt aus, nochmal drücken bestätigt. Ist das Menü zu, regelt der Knopf wie gewohnt die Lautstärke." />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="TryBtn" Content="Menü ausprobieren" Click="OnTry" Margin="0,0,8,0" />
+                    <Button x:Name="AssignBtn" Content="Auf den Drehknopf legen" Style="{StaticResource AccentButton}" Click="OnAssign" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="StateTitle" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="StateHint" Style="{StaticResource Hint}" Margin="0,3,0,0" />
+                    <TextBlock x:Name="StateWarn" Style="{StaticResource Hint}" Margin="0,5,0,0" Foreground="{StaticResource WarnBrush}" Visibility="Collapsed" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="22" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Einträge im Menü" Style="{StaticResource SectionTitle}" />
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                               Text="„Schließen“ steht immer automatisch am Ende: einmal nach links drehen und drücken." />
+                    <ListBox x:Name="ItemList" SelectionChanged="OnSelect" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Grid Width="30" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                   VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                                        <Image Source="{Binding Image}" Width="18" Height="18" HorizontalAlignment="Left"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Label}" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Detail}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"
+                                               Foreground="{StaticResource SubtleTextBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <StackPanel Grid.Column="2">
+                    <Button x:Name="AddProgramBtn" Content="Programm hinzufügen …" Style="{StaticResource AccentButton}" HorizontalAlignment="Stretch"
+                            Click="OnAddProgram" ToolTip="Programm aus dem Startmenü, Datei, Ordner oder Webseite" />
+                    <Button x:Name="AddBtn" Content="Andere Funktion hinzufügen …" HorizontalAlignment="Stretch" Margin="0,8,0,0" Click="OnAdd"
+                            ToolTip="Medien, Lichteffekt, Live-Effekt oder Windows-Funktion" />
+                    <StackPanel x:Name="EditPanel" Margin="0,20,0,0" IsEnabled="False">
+                        <TextBlock Text="Ausgewählter Eintrag" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Name im Menü" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                        <TextBox x:Name="NameBox" MaxLength="40" LostKeyboardFocus="OnRename" KeyDown="OnNameKey" Margin="0,0,0,10" />
+                        <UniformGrid Columns="2">
+                            <Button Content="↑ Nach oben" Tag="-1" Click="OnMove" HorizontalAlignment="Stretch" Margin="0,0,4,8" />
+                            <Button Content="↓ Nach unten" Tag="1" Click="OnMove" HorizontalAlignment="Stretch" Margin="4,0,0,8" />
+                        </UniformGrid>
+                        <Button Content="Entfernen" Click="OnRemove" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <Button Content="Vorgabe wiederherstellen" Click="OnDefaults" HorizontalAlignment="Stretch" Margin="0,24,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

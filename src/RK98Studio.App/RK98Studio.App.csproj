@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\RK98Studio.Core\RK98Studio.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- nur fuer das Tray-Symbol (NotifyIcon) -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>RK98Studio.App</RootNamespace>
+    <AssemblyName>RK98Studio</AssemblyName>
+    <Product>RK98 Studio</Product>
+    <Version>0.1.0</Version>
+    <!-- Programmsymbol; neu erzeugen mit tools/IconGen -->
+    <ApplicationIcon>Assets\RK98Studio.ico</ApplicationIcon>
+    <!-- Fluent-Theme von WPF ist als experimentell markiert -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms-Namensraeume nicht global einbinden, sonst kollidieren Typnamen mit WPF -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- auch als WPF-Ressource fuer Fenster und Infobereich -->
+    <Resource Include="Assets\RK98Studio.ico" />
+  </ItemGroup>
+
+</Project>

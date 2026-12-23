@@ -1,0 +1,24 @@
+# Build-Ergebnisse
+bin/
+obj/
+publish/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Python (docs/research)
+__pycache__/
+*.pyc
+
+# Werkzeuge
+.claude/settings.local.json
+
+# Windows
+Thumbs.db
+desktop.ini
