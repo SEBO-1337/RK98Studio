@@ -117,7 +117,7 @@ public partial class KeymapPage : UserControl, IPage
     {
         var a = _maps[_layer][index];
         var def = R98ProLayout.DefaultFor(_layer)[index];
-        if (_layer == 0 && a == def) return R98ProLayout.LabelOf(index);
+        if (_layer == 0 && a == def) return null; // Aufdruck der Taste
         if (_layer == 1 && a.IsNone) return "";
         return Short(a);
     }

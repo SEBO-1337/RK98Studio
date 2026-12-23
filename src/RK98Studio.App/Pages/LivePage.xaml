@@ -17,7 +17,7 @@
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,14" Padding="18,14">
             <Grid>
-                <c:KeyboardView x:Name="Kb" Cursor="Arrow" />
+                <c:KeyboardView x:Name="Kb" Cursor="Arrow" Margin="0,0,0,18" />
                 <TextBlock x:Name="PreviewState" VerticalAlignment="Bottom" HorizontalAlignment="Right" FontSize="11"
                            Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,6,0" />
             </Grid>

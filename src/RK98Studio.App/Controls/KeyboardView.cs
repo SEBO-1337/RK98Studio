@@ -8,22 +8,45 @@ using RK98Studio.Core.Model;
 namespace RK98Studio.App.Controls;
 
 /// <summary>
-/// Zeichnet die R98Pro als Vektorgrafik. Tasten koennen eingefaerbt, beschriftet, markiert und angeklickt werden.
+/// Zeichnet die R98Pro als Vektorgrafik nach dem Vorbild der echten Tastatur. Tasten koennen eingefaerbt, beschriftet, markiert und angeklickt werden.
 /// Ziehen mit gedrueckter Maus meldet jede ueberstrichene Taste (zum Malen von Farben).
 /// </summary>
 public sealed class KeyboardView : FrameworkElement
 {
-    private static readonly Typeface LabelFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-    private static readonly Brush Plate = Freeze(new SolidColorBrush(Color.FromRgb(0x16, 0x19, 0x1E)));
-    private static readonly Pen PlatePen = Freeze(new Pen(Freeze(new SolidColorBrush(Color.FromRgb(0x2C, 0x31, 0x39))), 1));
-    private static readonly Color Keycap = Color.FromRgb(0x27, 0x2C, 0x34);
-    private static readonly Pen KeyPen = Freeze(new Pen(Freeze(new SolidColorBrush(Color.FromRgb(0x38, 0x3E, 0x48))), 1));
-    private static readonly Pen HoverPen = Freeze(new Pen(Freeze(new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0xA0))), 1.5));
-    private static readonly Brush LightText = Freeze(new SolidColorBrush(Color.FromRgb(0xE8, 0xEA, 0xED)));
-    private static readonly Brush DimText = Freeze(new SolidColorBrush(Color.FromRgb(0x9A, 0xA3, 0xAE)));
-    private static readonly Brush DarkText = Freeze(new SolidColorBrush(Color.FromRgb(0x10, 0x12, 0x15)));
+    private const double WordSize = 0.215;   // Schriftgroesse der Woerter in Tasteneinheiten
+    private const double CaseMargin = 0.42; // Gehaeuserand in Tasteneinheiten
 
-    private readonly Dictionary<(string, double, Brush), FormattedText> _textCache = [];
+    private static readonly Typeface PrintFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+
+    private static readonly Brush CaseBrush = Vertical(0x5C5D60, 0x3E3F42);
+    private static readonly Pen CasePen = Freeze(new Pen(Solid(0x74767A), 1));
+    private static readonly Brush WellBrush = Solid(0x161618);
+    private static readonly Brush DotBrush = Solid(0xD8D8D8);
+    private static readonly Pen HoverPen = Freeze(new Pen(Solid(0xF2F2F2), 1.5));
+    private static readonly Pen MarkPen = Freeze(new Pen(Solid(0x101215), 1));
+
+    /// <summary>Seitenflaeche und Oberseite je Kappenfarbe.</summary>
+    private static readonly Dictionary<CapColor, (Brush Side, Brush Top)> Caps = new()
+    {
+        [CapColor.Dark] = (Vertical(0x353538, 0x232325), Vertical(0x48484B, 0x3C3C3F)),
+        [CapColor.Gray] = (Vertical(0x5E5F62, 0x48494C), Vertical(0x7A7B7E, 0x6A6B6E)),
+        [CapColor.Cream] = (Vertical(0xC3B5A0, 0xA39580), Vertical(0xE6DACA, 0xD9CBB7)),
+    };
+
+    private static readonly Dictionary<PrintColor, Brush> Prints = new()
+    {
+        [PrintColor.Orange] = Solid(0xF5CE95),
+        [PrintColor.White] = Solid(0xF4F4F4),
+        [PrintColor.Black] = Solid(0x1A1A1A),
+    };
+
+    /// <summary>Fertige Umrisse einer Taste fuer die aktuelle Groesse.</summary>
+    private sealed record Shapes(KeyLook Look, Geometry Cell, Geometry Glow, Geometry Side, Geometry Top, Rect TopRect);
+
+    private readonly Dictionary<(string, double, Brush, double), FormattedText> _textCache = [];
+    private List<Shapes> _shapes = [];
+    private (double, double, double) _shapesFor;
+    private Drawing? _printLayer;
     private Rgb[]? _colors;
     private int _hover = -1;
     private int _lastDrag = -1;
@@ -47,10 +70,10 @@ public sealed class KeyboardView : FrameworkElement
         }
     }
 
-    /// <summary>Beschriftung je Taste; null = Standardbeschriftung aus dem Layout.</summary>
+    /// <summary>Beschriftung je Taste; null = Aufdruck der echten Tastatur, leer = unbeschriftet.</summary>
     public Func<int, string?>? LabelProvider { get; set; }
 
-    /// <summary>Tasten mit geaenderter Belegung (werden in Akzentfarbe beschriftet).</summary>
+    /// <summary>Tasten mit geaenderter Belegung (bekommen einen Punkt in Akzentfarbe).</summary>
     public ISet<int> Highlighted { get; } = new HashSet<int>();
 
     /// <summary>Ausgewaehlte Tasten (Rahmen in Akzentfarbe).</summary>
@@ -70,16 +93,15 @@ public sealed class KeyboardView : FrameworkElement
 
     private (double Scale, double Ox, double Oy) Transform()
     {
-        var lw = R98ProLayout.Width;
-        var lh = R98ProLayout.Height;
+        const double lw = R98ProLook.Width + 2 * CaseMargin, lh = R98ProLook.Height + 2 * CaseMargin;
         var s = Math.Min(ActualWidth / lw, ActualHeight / lh);
         if (s <= 0 || double.IsInfinity(s)) s = 1;
-        return (s, (ActualWidth - lw * s) / 2, (ActualHeight - lh * s) / 2);
+        return (s, (ActualWidth - lw * s) / 2 + CaseMargin * s, (ActualHeight - lh * s) / 2 + CaseMargin * s);
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var ratio = R98ProLayout.Height / R98ProLayout.Width;
+        const double ratio = (R98ProLook.Height + 2 * CaseMargin) / (R98ProLook.Width + 2 * CaseMargin);
         var w = double.IsInfinity(availableSize.Width) ? 900 : availableSize.Width;
         var h = w * ratio;
         if (!double.IsInfinity(availableSize.Height) && h > availableSize.Height)
@@ -98,95 +120,188 @@ public sealed class KeyboardView : FrameworkElement
         selectPen.Freeze();
         var (s, ox, oy) = Transform();
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
-        var minX = R98ProLayout.Keys.Min(k => k.X) - 12;
-        var minY = R98ProLayout.Keys.Min(k => k.Y) - 12;
-        var plate = new Rect(ox + minX * s, oy + minY * s, (R98ProLayout.Width - minX - 8) * s, (R98ProLayout.Height - minY - 8) * s);
-        dc.DrawRoundedRectangle(Plate, PlatePen, plate, 14 * s, 14 * s);
 
-        foreach (var k in R98ProLayout.Keys)
+        Rect R(double x, double y, double w, double h) => new(ox + x * s, oy + y * s, Math.Max(1, w * s), Math.Max(1, h * s));
+        const double m = CaseMargin - 0.04;
+        dc.DrawRoundedRectangle(CaseBrush, CasePen, R(-m, -m, R98ProLook.Width + 2 * m, R98ProLook.Height + 2 * m), 0.3 * s, 0.3 * s);
+        foreach (var (x, y, w, h) in R98ProLook.Wells)
+            dc.DrawRoundedRectangle(WellBrush, null, R(x - 0.05, y - 0.05, w + 0.1, h + 0.1), 0.1 * s, 0.1 * s);
+        foreach (var (x, y) in R98ProLook.Dots)
+            dc.DrawEllipse(DotBrush, null, new Point(ox + x * s, oy + y * s), 0.045 * s, 0.045 * s);
+
+        var shapes = GetShapes(s, ox, oy);
+        Rgb ColorOf(int i) => _colors != null && i < _colors.Length ? _colors[i] : Rgb.Black;
+
+        // Licht zuerst, damit es wie bei der echten Tastatur zwischen den Kappen durchscheint
+        foreach (var k in shapes)
         {
-            var color = _colors != null && k.Index < _colors.Length ? _colors[k.Index] : Rgb.Black;
-            var lit = !color.IsBlack;
-            var geo = KeyGeometry(k, s, ox, oy, 1.6);
+            var c = ColorOf(k.Look.Index);
+            if (c.IsBlack) continue;
+            dc.DrawGeometry(Tint(c, 90), null, k.Glow);
+            dc.DrawGeometry(Tint(c, 255), null, k.Cell);
+        }
 
-            if (lit)
+        foreach (var k in shapes)
+        {
+            var i = k.Look.Index;
+            var c = ColorOf(i);
+            var (side, top) = Caps[k.Look.Cap];
+            dc.DrawGeometry(side, null, k.Side);
+            if (!c.IsBlack) dc.DrawGeometry(Tint(c, 120), null, k.Side);
+            dc.DrawGeometry(top, null, k.Top);
+            if (!c.IsBlack) dc.DrawGeometry(Tint(c, 80), null, k.Top);
+
+            var print = Prints[k.Look.Print];
+            if (LabelProvider != null)
             {
-                // Leuchten: weicher Schein hinter der Taste
-                var glow = new SolidColorBrush(Color.FromArgb(70, color.R, color.G, color.B));
-                glow.Freeze();
-                dc.DrawGeometry(glow, null, KeyGeometry(k, s, ox, oy, -1.2));
+                if (LabelProvider(i) is { } label) DrawLabel(dc, k, label, print, s);
+                else DrawPrint(dc, k, print, s);
             }
 
-            var fill = lit ? Blend(Keycap, color, 0.62) : Keycap;
-            var fillBrush = new SolidColorBrush(fill);
-            fillBrush.Freeze();
-            Pen pen = Selected.Contains(k.Index) ? selectPen : k.Index == _hover ? HoverPen : KeyPen;
-            dc.DrawGeometry(fillBrush, pen, geo);
+            if (Highlighted.Contains(i))
+                dc.DrawEllipse(accentText, MarkPen, new Point(k.TopRect.Right - 0.09 * s, k.TopRect.Top + 0.09 * s), 0.085 * s, 0.085 * s);
+            if (Selected.Contains(i)) dc.DrawGeometry(null, selectPen, k.Side);
+            else if (i == _hover) dc.DrawGeometry(null, HoverPen, k.Side);
+        }
 
-            var label = LabelProvider?.Invoke(k.Index) ?? k.Label;
-            if (string.IsNullOrEmpty(label) || k.Index == 35 && LabelProvider == null) continue;
-            var bright = lit && (0.299 * fill.R + 0.587 * fill.G + 0.114 * fill.B) > 150;
-            Brush textBrush = bright ? DarkText : Highlighted.Contains(k.Index) ? accentText : lit ? LightText : DimText;
-            var size = Math.Max(7, (label.Length > 3 ? 8.2 : 10.5) * s);
-            var maxW = Math.Max(1, k.W * s - 4);
-            var ft = Text(label, size, textBrush, maxW);
-            var cx = ox + k.CenterX * s;
-            var cy = oy + (k.Shape == "IsoEnter" ? k.Y + 16 : k.CenterY) * s;
-            // Zentrierter Text: Ursprung ist die linke Kante der Textbreite (MaxTextWidth), nicht des Textes
-            dc.DrawText(ft, new Point(cx - maxW / 2, cy - ft.Height / 2));
+        if (LabelProvider == null) dc.DrawDrawing(_printLayer ??= PrintLayer(shapes, s));
+    }
+
+    /// <summary>Der komplette Aufdruck als fertige Zeichnung: Er aendert sich waehrend der Live-Effekte nie.</summary>
+    private Drawing PrintLayer(List<Shapes> shapes, double s)
+    {
+        var g = new DrawingGroup();
+        using (var dc = g.Open())
+            foreach (var k in shapes) DrawPrint(dc, k, Prints[k.Look.Print], s);
+        return Freeze(g);
+    }
+
+    /// <summary>Eigene Beschriftung (geaenderte Belegung, Fn-Ebene): klein und mittig, bis zu zwei Zeilen.</summary>
+    private void DrawLabel(DrawingContext dc, Shapes k, string label, Brush brush, double s)
+    {
+        if (label.Length == 0) return;
+        var r = k.TopRect;
+        var ft = Text(label, Math.Max(6.5, (label.Length > 6 ? 0.165 : label.Length > 3 ? 0.19 : 0.27) * s), brush, r.Width + 0.08 * s);
+        dc.DrawText(ft, new Point(r.X - 0.04 * s, r.Y + (r.Height - ft.Height) / 2));
+    }
+
+    /// <summary>Aufdruck wie auf der echten Taste.</summary>
+    private void DrawPrint(DrawingContext dc, Shapes k, Brush brush, double s)
+    {
+        var (look, r) = (k.Look, k.TopRect);
+        void At(string t, double size, double x, double y)
+        {
+            if (t.Length > 0) dc.DrawText(Text(t, size * s, brush, 0), new Point(r.X + x * s, r.Y + y * s));
+        }
+
+        var pen = new Pen(brush, 0.05 * s);
+        pen.Freeze();
+        void Line(double x1, double y1, double x2, double y2) =>
+            dc.DrawLine(pen, new Point(r.X + x1 * s, r.Y + y1 * s), new Point(r.X + x2 * s, r.Y + y2 * s));
+        // waagerechter Pfeil mit Spitze bei (x2, y)
+        void Arrow(double x1, double x2, double y)
+        {
+            var d = x2 < x1 ? 0.08 : -0.08;
+            Line(x1, y, x2, y);
+            Line(x2, y, x2 + d, y - 0.07);
+            Line(x2, y, x2 + d, y + 0.07);
+        }
+
+        switch (look.Style)
+        {
+            case PrintStyle.Bar:
+                dc.DrawRoundedRectangle(brush, null, new Rect(r.X + r.Width / 2 - 0.33 * s, r.Y + 0.1 * s, 0.66 * s, 0.06 * s), 0.03 * s, 0.03 * s);
+                break;
+            case PrintStyle.Symbol:
+                var sym = Text(look.Main, 0.42 * s, brush, 0);
+                // auf einfachen Tasten etwas ueber der Mitte, auf der hohen Plus-Taste genau mittig
+                dc.DrawText(sym, new Point(r.X + (r.Width - sym.Width) / 2, r.Y + (r.Height - sym.Height) / 2 - (look.H > 1 ? 0 : 0.07 * s)));
+                break;
+            case PrintStyle.Word:
+                At(look.Main, WordSize, 0.08, 0.08);
+                break;
+            case PrintStyle.Enter:
+                var word = Text(look.Main, WordSize * s, brush, 0);
+                var cx = r.Width / s / 2 + look.Notch / 2; // Mitte des unteren, schmaleren Teils
+                var cy = r.Height / s / 2;
+                dc.DrawText(word, new Point(r.X + cx * s - word.Width / 2, r.Y + cy * s - word.Height));
+                Arrow(cx + 0.2, cx - 0.2, cy + 0.15);
+                Line(cx + 0.2, cy + 0.175, cx + 0.2, cy + 0.04);
+                break;
+            case PrintStyle.Tab:
+                At(look.Main, WordSize, 0.08, 0.19);
+                Line(0.09, 0.05, 0.09, 0.19);
+                Arrow(0.4, 0.12, 0.12);
+                Line(0.4, 0.52, 0.4, 0.66);
+                Arrow(0.09, 0.37, 0.59);
+                break;
+            case PrintStyle.Backspace:
+                Arrow(0.34, 0.1, 0.23);
+                At(look.Main, WordSize, 0.42, 0.08);
+                break;
+            case PrintStyle.Shift:
+                (double X, double Y)[] p = [(0.24, 0.06), (0.4, 0.23), (0.31, 0.23), (0.31, 0.38), (0.17, 0.38), (0.17, 0.23), (0.08, 0.23)];
+                for (var n = 0; n < p.Length; n++) Line(p[n].X, p[n].Y, p[(n + 1) % p.Length].X, p[(n + 1) % p.Length].Y);
+                At(look.Main, WordSize, 0.48, 0.08);
+                break;
+            default:
+                var single = look.Bottom.Length + look.TopRight.Length == 0;
+                At(look.Main, single ? 0.33 : 0.26, 0.09, single ? -0.01 : 0);
+                At(look.Bottom, 0.26, 0.09, 0.33);
+                At(look.Right, 0.22, 0.47, 0.38);
+                At(look.TopRight, 0.26, 0.45, 0);
+                break;
         }
     }
 
+    /// <param name="maxWidth">0 = einzeilig ohne Begrenzung, sonst mittig in dieser Breite</param>
     private FormattedText Text(string label, double size, Brush brush, double maxWidth)
     {
-        var key = (label + "|" + Math.Round(maxWidth), Math.Round(size, 1), brush);
+        var key = (label, Math.Round(size, 1), brush, Math.Round(maxWidth));
         if (_textCache.TryGetValue(key, out var ft)) return ft;
-        ft = new FormattedText(label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, LabelFace, size, brush,
-            VisualTreeHelper.GetDpi(this).PixelsPerDip)
+        ft = new FormattedText(label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, PrintFace, Math.Max(1, size), brush,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        if (maxWidth > 0)
         {
-            MaxTextWidth = maxWidth,
-            MaxLineCount = 2,
-            Trimming = TextTrimming.CharacterEllipsis,
-            TextAlignment = TextAlignment.Center,
-        };
+            ft.MaxTextWidth = maxWidth;
+            ft.MaxLineCount = 2;
+            ft.Trimming = TextTrimming.CharacterEllipsis;
+            ft.TextAlignment = TextAlignment.Center;
+        }
         if (_textCache.Count > 2000) _textCache.Clear();
         _textCache[key] = ft;
         return ft;
     }
 
-    private static Geometry KeyGeometry(KeyDef k, double s, double ox, double oy, double inset)
+    /// <summary>Umrisse nur neu berechnen, wenn sich die Groesse aendert – Live-Effekte zeichnen 30-mal pro Sekunde.</summary>
+    private List<Shapes> GetShapes(double s, double ox, double oy)
     {
-        var r = 4 * s;
-        if (k.Shape == "IsoEnter")
+        if (_shapes.Count > 0 && _shapesFor == (s, ox, oy)) return _shapes;
+        _shapesFor = (s, ox, oy);
+        _printLayer = null;
+        return _shapes = R98ProLook.Keys.Select(k => new Shapes(k,
+            Outline(k, 0, 0, 0, 0.08), Outline(k, -0.1, -0.1, -0.1, 0.16), Outline(k, 0.045, 0.045, 0.045, 0.1),
+            Outline(k, 0.12, 0.07, 0.19, 0.1),
+            new Rect(ox + (k.X + 0.12) * s, oy + (k.Y + 0.07) * s, (k.W - 0.24) * s, (k.H - 0.26) * s))).ToList();
+
+        // Einzug seitlich, oben und unten in Tasteneinheiten
+        Geometry Outline(KeyLook k, double dx, double top, double bottom, double radius)
         {
-            // L-foermiges ISO-Enter: oben breit, unten schmaler (Polygon aus KB.ini UnRectKey)
-            double x1 = ox + (k.X + inset) * s, x2 = ox + (k.X + k.W - inset) * s, xm = ox + (k.X + 11 + inset) * s;
-            double y1 = oy + (k.Y + inset) * s, ym = oy + (k.Y + 33) * s, y2 = oy + (k.Y + k.H - inset) * s;
-            var g = new StreamGeometry();
-            using (var c = g.Open())
-            {
-                c.BeginFigure(new Point(x1, y1), true, true);
-                c.LineTo(new Point(x2, y1), true, true);
-                c.LineTo(new Point(x2, y2), true, true);
-                c.LineTo(new Point(xm, y2), true, true);
-                c.LineTo(new Point(xm, ym), true, true);
-                c.LineTo(new Point(x1, ym), true, true);
-            }
-            g.Freeze();
-            return g;
+            Geometry Box(double x, double y, double w, double h) => new RectangleGeometry(
+                new Rect(ox + (x + dx) * s, oy + (y + top) * s, Math.Max(1, (w - 2 * dx) * s), Math.Max(1, (h - top - bottom) * s)),
+                radius * s, radius * s);
+            var g = k.Notch > 0
+                ? Geometry.Combine(Box(k.X, k.Y, k.W, k.H / 2 + top + bottom), Box(k.X + k.Notch, k.Y, k.W - k.Notch, k.H), GeometryCombineMode.Union, null)
+                : Box(k.X, k.Y, k.W, k.H);
+            return Freeze(g);
         }
-        var rect = new Rect(ox + (k.X + inset) * s, oy + (k.Y + inset) * s, Math.Max(1, (k.W - 2 * inset) * s),
-            Math.Max(1, (k.H - 2 * inset) * s));
-        var rg = new RectangleGeometry(rect, r, r);
-        rg.Freeze();
-        return rg;
     }
 
     private int HitTest(Point p)
     {
         var (s, ox, oy) = Transform();
-        foreach (var k in R98ProLayout.Keys)
-            if (KeyGeometry(k, s, ox, oy, 0).FillContains(p)) return k.Index;
+        foreach (var k in GetShapes(s, ox, oy))
+            if (k.Cell.FillContains(p)) return k.Look.Index;
         return -1;
     }
 
@@ -230,8 +345,11 @@ public sealed class KeyboardView : FrameworkElement
         ReleaseMouseCapture();
     }
 
-    private static Color Blend(Color a, Rgb b, double t) => Color.FromRgb(
-        (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+    private static Brush Tint(Rgb c, byte alpha) => Freeze(new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B)));
+
+    private static Color Hex(int rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    private static Brush Solid(int rgb) => Freeze(new SolidColorBrush(Hex(rgb)));
+    private static Brush Vertical(int top, int bottom) => Freeze(new LinearGradientBrush(Hex(top), Hex(bottom), 90));
 
     private static T Freeze<T>(T f) where T : Freezable
     {

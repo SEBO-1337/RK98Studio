@@ -91,7 +91,7 @@ immediately; it is only stored when you click **Save to keyboard**.
 ![“Key mapping” page](docs/bilder/tastenbelegung.png)
 
 Click a key in the picture (or press it on the keyboard), choose the new function on the right and click **Apply**. Switch
-between the default layer and the Fn layer at the top right. Keys with colored labels differ from the factory default. The
+between the default layer and the Fn layer at the top right. Keys marked with a dot differ from the factory default. The
 knob has three slots of its own: turn left, press, turn right.
 
 | Function | Meaning |

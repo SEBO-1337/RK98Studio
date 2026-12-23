@@ -19,7 +19,7 @@
             <StackPanel>
                 <TextBlock Text="Key mapping" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Click a key and choose a new function on the right. The mapping is stored in the keyboard. Keys with colored labels differ from the factory default." />
+                           Text="Click a key and choose a new function on the right. The mapping is stored in the keyboard. Keys marked with a dot differ from the factory default." />
             </StackPanel>
         </DockPanel>
 
